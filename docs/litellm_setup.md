@@ -113,16 +113,19 @@ curl -sS http://127.0.0.1:4000/v1/chat/completions \
   -d '{
     "model": "gemini/gemini-2.0-flash",
     "messages": [{"role": "user", "content": "Reply with exactly: ok"}],
-    "max_tokens": 32
+    "max_tokens": 512
   }'
 ```
 
-You should get JSON with a `choices[0].message.content` field.
+You should get JSON with a non-null `choices[0].message.content` for typical models.
+
+**Reasoning-heavy models** (e.g. some Gemini preview / “thinking” setups) may report `completion_tokens` under `reasoning_tokens` first. With a **low** `max_tokens`, the reply can hit `finish_reason: "length"` with **`content: null`** even though LiteLLM and the provider are fine — **raise `max_tokens`** (the smoke script defaults to **512**; override with `LITELLM_SMOKE_MAX_TOKENS`).
 
 Or from the repo root (loads `.env`; needs **Python 3** and `curl`):
 
 ```bash
 ./scripts/litellm_smoke.sh
+# Optional: LITELLM_SMOKE_MAX_TOKENS=1024 ./scripts/litellm_smoke.sh
 ```
 
 ---
@@ -156,6 +159,7 @@ Use a **local** `.env` for compose variable substitution; do **not** commit real
 | `model not found` | `LLM_MODEL` matches a model LiteLLM knows (config / default router) |
 | Gemini errors | `GOOGLE_API_KEY` valid; model id still available in AI Studio |
 | Backend cannot reach proxy | URL uses host port (`127.0.0.1:4000` from host; use service name `litellm` from another container) |
+| HTTP 200 but `content: null`, `reasoning_tokens` > 0 | Model spent `max_tokens` on reasoning; increase `max_tokens` or use `LITELLM_SMOKE_MAX_TOKENS` |
 
 ---
 

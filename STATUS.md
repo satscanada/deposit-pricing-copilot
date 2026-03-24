@@ -6,13 +6,13 @@
 > composer prompt is marked current — see **## After each phase ends** in `CURSOR_START.md`.
 
 ## Current Phase
-Phase 3A — LiteLLM gateway
+Phase 4 — Agent Orchestration (LLM via LiteLLM)
 
 ## Active Task
-🔄 Task 3A.1 — LiteLLM running (Compose or CLI); Google key on LiteLLM only
+🔄 Task 4.0 — Read docs/session_context_architecture.md (pre-req before any agent code)
 
 ## Last Updated
-2026-03-24 [TOOL USED: Cursor] — Phase 3 MCP complete
+2026-03-24 [TOOL USED: Cursor] — Phase 3A complete; `scripts/litellm_smoke.sh` verified HTTP 200; settings aligned with LITELLM_* + LLM_MODEL
 
 ---
 
@@ -20,7 +20,7 @@ Phase 3A — LiteLLM gateway
 
 - [x] 1.1 — uv workspace + pyproject.toml (FastAPI, asyncpg, pydantic v2, google-genai, google-adk, pytest) ✅ 2026-03-24 09:24 MDT
 - [x] 1.2 — docker-compose.yml (pgvector/pgvector:pg16, env vars, volume mount) ✅ 2026-03-24 09:34 MDT
-- [x] 1.3 — .env.example + settings.py (pydantic-settings, DATABASE_URL, Google AI env) ✅ 2026-03-24 11:11 MDT
+- [x] 1.3 — `.env.example` + settings.py (pydantic-settings, DATABASE_URL, Google AI env) ✅ 2026-03-24 11:11 MDT
 - [x] 1.4 — DB schema SQL (customers, customer_signals, pricing_audit tables) ✅ 2026-03-24 11:14 MDT
 - [x] 1.5 — scripts/seed_db.py (5 customer personas: C001–C005) ✅ 2026-03-24 11:22 MDT
 - [x] 1.6 — pricing_policy_TD_1Y.json (base_rate, score_tiers, caps, signal_weights) ✅ 2026-03-24 11:38 MDT
@@ -46,12 +46,12 @@ Phase 3A — LiteLLM gateway
 - [x] 3.3 — filesystem_mcp.py: get_pricing_policy(product, tenor_months) ✅ 2026-03-24
 - [x] 3.4 — tests/test_mcp_tools.py + scripts/run_mcp_postgres.sh, run_mcp_filesystem.sh ✅ 2026-03-24
 
-## Phase 3A — LiteLLM gateway
+## Phase 3A — LiteLLM gateway ✅ COMPLETE (2026-03-24)
 
-- [ ] 3A.1 — LiteLLM running (Compose or CLI); Google AI Studio key only on LiteLLM config
-- [ ] 3A.2 — `.env.example` + settings: `LITELLM_BASE_URL`, `LITELLM_API_KEY`, `LLM_MODEL`
-- [ ] 3A.3 — Smoke test: OpenAI-compatible call through LiteLLM → Gemini (script or optional pytest)
-- [ ] 3A.4 — README/docs: start order, how to swap `LLM_MODEL` without app Google key
+- [x] 3A.1 — LiteLLM running (Compose or CLI); Google AI Studio key only on LiteLLM config ✅ 2026-03-24
+- [x] 3A.2 — `.env.example` + settings: `LITELLM_BASE_URL`, `LITELLM_API_KEY`, `LLM_MODEL` ✅ 2026-03-24
+- [x] 3A.3 — Smoke test: OpenAI-compatible call through LiteLLM → Gemini (`scripts/litellm_smoke.sh`) ✅ 2026-03-24
+- [x] 3A.4 — README/docs: start order, how to swap `LLM_MODEL` without app Google key ✅ 2026-03-24
 
 ## Phase 4 — Agent Orchestration (LLM via LiteLLM)
 
@@ -115,6 +115,7 @@ Phase 3A — LiteLLM gateway
 | 1.9 | 2026-03-24 11:38 MDT | Cursor | `scripts/run_api.sh` + `phase1_smoke.sh`; tests `test_health`, `test_policy_json`; CLAUDE run cmds use `--env-file` |
 | Phase 2 | 2026-03-24 | Cursor | `app/tools/pricing_calculator.py` + `tests/test_pricing_calculator.py`; optional balance for BALANCE_UNAVAILABLE |
 | Phase 3 | 2026-03-24 | Cursor | `app/db/queries.py`, `app/mcp/postgres_mcp.py`, `filesystem_mcp.py`, `mcp` dependency, `test_mcp_tools.py`, run scripts |
+| Phase 3A | 2026-03-24 | Cursor | LiteLLM smoke ✓; `settings.py` loads `LITELLM_BASE_URL`, `LITELLM_API_KEY`, `LLM_MODEL`; docs/README per plan |
 
 ---
 

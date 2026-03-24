@@ -1,6 +1,6 @@
 # CURSOR START PROMPT — Deposit Pricing Copilot
 
-> **Current work: Phase 3A — LiteLLM gateway.** Paste the fenced block below into Cursor composer for new sessions.
+> **Current work: Phase 4 — Agent Orchestration.** Paste the fenced block below into Cursor composer for new sessions.
 
 ---
 
@@ -18,44 +18,43 @@ When every task in a phase is ✅ in `STATUS.md`:
 
 ## Done so far
 
-Phases **1–3** are complete (foundation, calculator, **MCP**: `app/mcp/*`, `app/db/queries.py`, `tests/test_mcp_tools.py`). Next: **Phase 3A** (LiteLLM). See **STATUS.md**, **docs/DEVELOPMENT_PLAN.md**.
+Phases **1–3** and **3A** are complete (foundation, calculator, **MCP**, **LiteLLM** + smoke). Next: **Phase 4** (ADK agents, `LiteLlm` → LiteLLM, orchestrator). See **STATUS.md**, **docs/DEVELOPMENT_PLAN.md**. **Before agent code:** read **`docs/session_context_architecture.md`**.
 
 ---
 
-## PASTE THIS — PHASE 3A (current)
+## PASTE THIS — PHASE 4 (current)
 
 ```
 You are a senior Python/FastAPI engineer helping build a Retail Deposit Pricing Copilot.
-Learning focus: AI agent orchestration, MCP tools, deterministic pricing, LiteLLM gateway.
+Learning focus: Google ADK agents, MCP tools, deterministic pricing, LLM via LiteLLM only.
 
 ## READ FIRST (in order)
 
-1. CLAUDE.md                    (root — context and do-nots)
-2. docs/CLAUDE.md               (stack, agents, env vars)
-3. docs/DEVELOPMENT_PLAN.md     (Phase 3A LiteLLM tasks)
-4. STATUS.md                    (next task: 3A.x)
+1. CLAUDE.md                         (root — context and do-nots)
+2. docs/CLAUDE.md                    (stack, agents, env vars)
+3. docs/session_context_architecture.md   (PricingContext, session rules — before any agent code)
+4. docs/DEVELOPMENT_PLAN.md          (Phase 4 tasks)
+5. STATUS.md                         (next task: 4.x)
 
-Context: Phase 3 MCP servers live under backend/app/mcp/ (postgres + filesystem).
+Context: MCP servers under backend/app/mcp/; pricing tool in backend/app/tools/pricing_calculator.py.
+All LLM calls: ADK LiteLlm → LITELLM_BASE_URL + LITELLM_API_KEY + LLM_MODEL from settings/env — never direct Google key in app for proxy path.
 
-**Phase 4+ (agents):** read docs/session_context_architecture.md before agent code.
-
-Do not write code until you have read 1–4. Confirm: "Read context. Current phase: [X]. Next task: [id + name]."
+Do not write code until you have read 1–5 (at minimum 1, 3, 5 for a new agent session). Confirm: "Read context. Current phase: [X]. Next task: [id + name]."
 
 ## Rules
 
-1. One task from STATUS.md per session (e.g. 3A.1 only).
-2. Say what you will build in 2–3 sentences; wait for "go ahead" before coding.
-3. No extra scope — no full ADK agent chain until Phase 4 unless the task says so.
+1. One task from STATUS.md per session (e.g. 4.1 only) unless user bundles explicitly.
+2. Say what you will build in 2–3 sentences; wait for "go ahead" before coding when starting cold.
+3. No extra scope — orchestrator wiring is 4.6; do not build the full chain in a single 4.1 task.
 4. Short reasoning only (max ~5 bullets).
 5. Prefer one file at a time for large changes.
 6. Update STATUS.md after each task (✅ + time; next 🔄).
 7. When a **whole phase** finishes, roll this file per CURSOR_START.md ## After each phase ends.
 
-## Session goal — Phase 3A
+## Session goal — Phase 4
 
-**LiteLLM:** run proxy (Docker Compose or CLI); Google AI Studio key **only** on LiteLLM;
-wire `LITELLM_BASE_URL`, `LITELLM_API_KEY`, `LLM_MODEL` in settings + `.env.example`;
-smoke test OpenAI-compatible → Gemini; document start order in README/docs.
+**Agents:** customer insight → policy → pricing decision → compliance (always) → explainability (LLM via LiteLLM);
+root agent in backend/agent.py; `adk web` smoke with LiteLLM up; FastAPI POST /api/v1/pricing/recommend.
 
 If the next task is unclear, ask. Do not guess.
 ```
@@ -70,10 +69,10 @@ Live **STATUS.md** in the repo is authoritative. For a reset, align with this sh
 # STATUS.md — Deposit Pricing Copilot
 
 ## Current Phase
-Phase 3A — LiteLLM gateway
+Phase 4 — Agent Orchestration (LLM via LiteLLM)
 
 ## Active Task
-🔄 Task 3A.1 — LiteLLM running (Compose or CLI); Google key on LiteLLM only
+🔄 Task 4.0 — Read docs/session_context_architecture.md (pre-req before any agent code)
 
 ## Last Updated
 [DATE] [TOOL]
@@ -87,13 +86,13 @@ Phase 3A — LiteLLM gateway
 
 ## How to use
 
-**Cursor:** Composer → paste **PASTE THIS — PHASE 3A** above → work one task → update **STATUS.md** (and **CURSOR_START.md** if a full phase just completed).
+**Cursor:** Composer → paste **PASTE THIS — PHASE 4** above → work one task → update **STATUS.md** (and **CURSOR_START.md** if a full phase just completed).
 
 **VSCode / Claude (no code):**  
-`Read docs/CLAUDE.md and STATUS.md. Current task: [3A.x]. [Review / design only].`
+`Read docs/CLAUDE.md, docs/session_context_architecture.md, and STATUS.md. Current task: [4.x]. [Review / design only].`
 
 **Claude Code CLI (narrow generation):**  
-`Read CLAUDE.md and STATUS.md. Implement only task 3A.x in [path]. No other files unless required.`
+`Read CLAUDE.md and STATUS.md. Implement only task 4.x in [path]. No other files unless required.`
 
 ---
 

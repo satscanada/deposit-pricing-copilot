@@ -44,6 +44,21 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("GEMINI_MODEL", "gemini_model"),
         description="Gemini model id for ADK / google-genai (from env).",
     )
+    litellm_base_url: str = Field(
+        default="",
+        validation_alias=AliasChoices("LITELLM_BASE_URL", "litellm_base_url"),
+        description="LiteLLM OpenAI-compatible base URL (e.g. http://127.0.0.1:4000/v1). Phase 4+ LLM.",
+    )
+    litellm_api_key: str = Field(
+        default="",
+        validation_alias=AliasChoices("LITELLM_API_KEY", "litellm_api_key"),
+        description="LiteLLM proxy key (master or virtual). Google AI Studio key stays on LiteLLM only.",
+    )
+    llm_model: str = Field(
+        default="",
+        validation_alias=AliasChoices("LLM_MODEL", "llm_model"),
+        description="Model id routed by LiteLLM (e.g. gemini/gemini-2.0-flash).",
+    )
     pricing_policy_dir: Path = Field(
         default=Path("./config"),
         description="Policy JSON directory; relative paths resolve under backend/.",

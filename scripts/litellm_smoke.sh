@@ -20,14 +20,16 @@ set +a
 : "${LLM_MODEL:?Set LLM_MODEL in .env (e.g. gemini/gemini-2.0-flash)}"
 
 URL="${LITELLM_BASE_URL%/}/chat/completions"
-echo "POST $URL model=$LLM_MODEL" >&2
+# Reasoning-heavy models (e.g. some Gemini previews) can burn budget before text; override if needed.
+MAX_TOKENS="${LITELLM_SMOKE_MAX_TOKENS:-512}"
+echo "POST $URL model=$LLM_MODEL max_tokens=$MAX_TOKENS" >&2
 
-BODY="$(LLM_MODEL="$LLM_MODEL" python3 -c '
+BODY="$(LLM_MODEL="$LLM_MODEL" MAX_TOKENS="$MAX_TOKENS" python3 -c '
 import json, os
 print(json.dumps({
     "model": os.environ["LLM_MODEL"],
     "messages": [{"role": "user", "content": "Reply with exactly: ok"}],
-    "max_tokens": 32,
+    "max_tokens": int(os.environ["MAX_TOKENS"]),
 }))
 ')"
 

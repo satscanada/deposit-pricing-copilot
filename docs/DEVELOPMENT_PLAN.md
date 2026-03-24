@@ -130,7 +130,7 @@ Deliverable: MCP tools callable independently, returning correct data ✓
 
 ---
 
-### Phase 3A — LiteLLM gateway (Week 2)
+### Phase 3A — LiteLLM gateway (Week 2) ✅ **COMPLETE** (2026-03-24)
 **Goal:** LiteLLM running locally (or in Compose), Google key held by the proxy only, backend verified against it before any ADK LLM work.
 
 **Manual setup guide:** [`docs/litellm_setup.md`](litellm_setup.md) · **Smoke test:** `scripts/litellm_smoke.sh` (after `.env` is filled).
@@ -138,12 +138,12 @@ Deliverable: MCP tools callable independently, returning correct data ✓
 **Integration rule (Phase 4+):** All **LLM** traffic (orchestrator / explainability) goes **through LiteLLM**. Deterministic pricing and MCP stay unchanged.
 
 Tasks:
-- [ ] Run LiteLLM (Docker Compose service or documented `litellm` CLI) with config that registers **Gemini via Google AI Studio** (key only in LiteLLM env / config file — not committed)
-- [ ] Add repo **`.env.example`** entries: `LITELLM_BASE_URL`, `LITELLM_API_KEY` (proxy master or virtual key per LiteLLM docs), `LLM_MODEL` (LiteLLM route name, e.g. `gemini/gemini-2.0-flash`) — align `backend/app/core/settings.py` when implementing
-- [ ] Smoke test: HTTP call to LiteLLM OpenAI-compatible **`/v1/chat/completions`** (or equivalent) with the chosen model → successful response (script under `scripts/` or pytest marked optional)
-- [ ] Document in **README** (or `docs/`): start order Postgres → LiteLLM → backend; how to swap `LLM_MODEL` without touching the Google key in the app
+- [x] Run LiteLLM (Docker Compose service or documented `litellm` CLI) with config that registers **Gemini via Google AI Studio** (key only in LiteLLM env / config file — not committed)
+- [x] Add repo **`.env.example`** entries: `LITELLM_BASE_URL`, `LITELLM_API_KEY` (proxy master or virtual key per LiteLLM docs), `LLM_MODEL` (LiteLLM route name, e.g. `gemini/gemini-2.0-flash`) — align `backend/app/core/settings.py` when implementing
+- [x] Smoke test: HTTP call to LiteLLM OpenAI-compatible **`/v1/chat/completions`** (or equivalent) with the chosen model → successful response (script under `scripts/` or pytest marked optional)
+- [x] Document in **README** (or `docs/`): start order Postgres → LiteLLM → backend; how to swap `LLM_MODEL` without touching the Google key in the app
 
-Deliverable: With LiteLLM up, smoke test passes; team can change model via LiteLLM + `LLM_MODEL` only
+Deliverable: With LiteLLM up, smoke test passes; team can change model via LiteLLM + `LLM_MODEL` only ✓
 
 ---
 

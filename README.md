@@ -98,7 +98,7 @@ Authoritative task list: **`STATUS.md`**. Engineering plan: **`docs/DEVELOPMENT_
 | `scripts/run_api.sh` | Start FastAPI with repo `.env` |
 | `scripts/run_mcp_postgres.sh` | MCP stdio server: Postgres tools (`get_customer_signals`, `log_pricing_decision`) |
 | `scripts/run_mcp_filesystem.sh` | MCP stdio server: `get_pricing_policy` (read-only policy JSON) |
-| `scripts/litellm_smoke.sh` | After LiteLLM is up: test `/v1/chat/completions` using `.env` (Phase 3A) |
+| `scripts/litellm_smoke.sh` | After LiteLLM is up: test `/v1/chat/completions` using `.env`; optional `LITELLM_SMOKE_MAX_TOKENS` (default 512) |
 | `scripts/phase1_smoke.sh` | Compose up → schema if needed → seed → uvicorn → `curl /health` |
 | `scripts/db_teardown.sh` | Drop app tables (then re-run migration SQL) |
 
