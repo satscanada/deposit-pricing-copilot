@@ -30,6 +30,7 @@ class PricingResponse(BaseModel):
     spread_tier: str
     personalized_spread: Decimal
     final_rate: Decimal
+    score_breakdown: dict[str, int] | None = None
     reason_codes: list[str] = Field(default_factory=list)
     caps_applied: dict[str, object] | None = None
     explanation: str | None = None

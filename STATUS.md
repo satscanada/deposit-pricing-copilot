@@ -6,13 +6,13 @@
 > composer prompt is marked current — see **## After each phase ends** in `CURSOR_START.md`.
 
 ## Current Phase
-Phase 2 — Pricing Calculator Tool
+Phase 3 — MCP Servers
 
 ## Active Task
-🔄 Task 2.1 — handle_defaults() — stale/missing signal logic + reason codes
+🔄 Task 3.1 — postgres_mcp.py: get_customer_signals(customer_id)
 
 ## Last Updated
-2026-03-24 13:14 MDT [TOOL USED: Cursor]
+2026-03-24 [TOOL USED: Cursor]
 
 ---
 
@@ -28,16 +28,16 @@ Phase 2 — Pricing Calculator Tool
 - [x] 1.8 — FastAPI app skeleton + GET /health endpoint ✅ 2026-03-24 11:38 MDT
 - [x] 1.9 — Phase 1 smoke test: docker compose up → seed → GET /health → 200 ✓ ✅ 2026-03-24 11:38 MDT
 
-## Phase 2 — Pricing Calculator Tool
+## Phase 2 — Pricing Calculator Tool ✅ COMPLETE (2026-03-24)
 
-- [ ] 2.1 — handle_defaults() — stale/missing signal logic + reason codes
-- [ ] 2.2 — calculate_score() — signal evaluation + weighted sum
-- [ ] 2.3 — map_score_to_tier() — score band → tier → spread
-- [ ] 2.4 — apply_caps() — max_spread, segment_cap, product_cap
-- [ ] 2.5 — Unit tests: all 5 tiers (boundary values)
-- [ ] 2.6 — Unit tests: all caps (max_spread, segment, product)
-- [ ] 2.7 — Unit tests: stale signals, missing signals, INSUFFICIENT_HISTORY
-- [ ] 2.8 — pytest all green ✓
+- [x] 2.1 — handle_defaults() — stale/missing signal logic + reason codes ✅ 2026-03-24
+- [x] 2.2 — calculate_score() — signal evaluation + weighted sum ✅ 2026-03-24
+- [x] 2.3 — map_score_to_tier() — score band → tier → spread ✅ 2026-03-24
+- [x] 2.4 — apply_caps() — max_spread, segment_cap, product_cap ✅ 2026-03-24
+- [x] 2.5 — Unit tests: all 5 tiers (boundary values) ✅ 2026-03-24
+- [x] 2.6 — Unit tests: all caps (max_spread, segment, product) ✅ 2026-03-24
+- [x] 2.7 — Unit tests: stale signals, missing signals, INSUFFICIENT_HISTORY ✅ 2026-03-24
+- [x] 2.8 — pytest all green ✓ ✅ 2026-03-24
 
 ## Phase 3 — MCP Servers
 
@@ -104,6 +104,7 @@ Phase 2 — Pricing Calculator Tool
 | 1.7 | 2026-03-24 11:38 MDT | Cursor | `app/models/` — Customer, CustomerSignals, PricingPolicy (+ScoreTier, Caps), PricingRequest/Response |
 | 1.8 | 2026-03-24 11:38 MDT | Cursor | `app/main.py` FastAPI + `/health`; settings env aliases; `pytest` `pythonpath` |
 | 1.9 | 2026-03-24 11:38 MDT | Cursor | `scripts/run_api.sh` + `phase1_smoke.sh`; tests `test_health`, `test_policy_json`; CLAUDE run cmds use `--env-file` |
+| Phase 2 | 2026-03-24 | Cursor | `app/tools/pricing_calculator.py` + `tests/test_pricing_calculator.py`; `CustomerSignals.avg_monthly_balance` optional for BALANCE_UNAVAILABLE |
 
 ---
 
@@ -120,3 +121,4 @@ Phase 2 — Pricing Calculator Tool
 | Google ADK + [GEMINI_MODEL] not Anthropic SDK | Aligns with Google AI Studio key and ADK learning goal | [updated] |
 | Docker Postgres published on host port **5433** | Avoids clash when local Postgres already uses **5432** | 2026-03-24 |
 | `uv run --env-file ../.env` + `scripts/run_api.sh` | Loads repo `.env` (Google keys, DB URL) for seed/API; Pydantic also reads same files | 2026-03-24 |
+| `avg_monthly_balance: Decimal \| None` | Distinguish “not calculated” (→ BALANCE_UNAVAILABLE) from true zero balance | 2026-03-24 |

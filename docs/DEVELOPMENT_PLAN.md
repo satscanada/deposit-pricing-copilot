@@ -98,18 +98,18 @@ Deliverable: `docker compose up` → DB seeded → `GET /health` returns 200 ✓
 
 ---
 
-### Phase 2 — Pricing Calculator Tool (Week 1–2)
+### Phase 2 — Pricing Calculator Tool (Week 1–2) ✅ **COMPLETE** (2026-03-24)
 **Goal:** Deterministic pricing tool, fully tested, no LLM dependency.
 
 Tasks:
-- [ ] Implement `calculate_score()` — evaluate signals against weight conditions
-- [ ] Implement `map_score_to_tier()` — score band → tier → spread
-- [ ] Implement `apply_caps()` — max_spread, segment_cap, product_cap
-- [ ] Implement `handle_defaults()` — stale/missing signal logic
-- [ ] Generate reason_codes from active signals
-- [ ] Unit tests: 10+ cases covering all tiers, edge cases, caps, staleness
+- [x] Implement `calculate_score()` — evaluate signals against weight conditions
+- [x] Implement `map_score_to_tier()` — score band → tier → spread
+- [x] Implement `apply_caps()` — max_spread, segment_cap, product_cap
+- [x] Implement `handle_defaults()` — stale/missing signal logic
+- [x] Generate reason_codes from active signals
+- [x] Unit tests: 10+ cases covering all tiers, edge cases, caps, staleness
 
-Deliverable: `pytest tests/test_pricing_calculator.py` → all green
+Deliverable: `pytest tests/test_pricing_calculator.py` → all green ✓
 
 ---
 
