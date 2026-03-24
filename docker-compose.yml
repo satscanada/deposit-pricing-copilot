@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: pricing-copilot-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pricing_copilot
+      POSTGRES_USER: pricing_user
+      POSTGRES_PASSWORD: pricing_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pricing_user -d pricing_copilot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:

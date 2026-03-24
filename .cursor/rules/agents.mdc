@@ -1,0 +1,99 @@
+---
+description: Agent and MCP rules — apply when working on agents/ or mcp/
+globs: ["backend/app/agents/**/*.py", "backend/app/mcp/**/*.py"]
+alwaysApply: false
+---
+
+# Agent and MCP Rules
+
+## Core Principle
+**Agents orchestrate. Tools calculate. LLMs explain.**
+
+Never put pricing math, SQL, or cap logic inside an agent's LLM prompt.
+The LLM is only used in Orchestrator (routing) and Explainability (narrative generation).
+
+## Agent Contract
+
+Every agent must follow this pattern:
+
+```python
+from pydantic import BaseModel
+
+class CustomerInsightInput(BaseModel):
+    customer_id: str
+
+class CustomerInsightOutput(BaseModel):
+    signals: CustomerSignals
+    freshness_ok: bool
+    stale_signals: list[str]
+    reason_codes: list[str]
+
+class CustomerInsightAgent:
+    async def run(self, input: CustomerInsightInput) -> CustomerInsightOutput:
+        ...
+```
+
+- Input and output are always typed Pydantic models
+- Never return raw dicts from agents
+- Agent errors must be caught and converted to structured outputs with reason codes
+
+## Agent Responsibilities
+
+| Agent | Uses LLM? | Calls DB? | Does Math? |
+|---|---|---|---|
+| Orchestrator | Yes (routing) | No | No |
+| CustomerInsight | No | Via MCP | No |
+| Policy | No | Via MCP | No |
+| PricingDecision | No | No | Via Tool |
+| Compliance | No | No | Via Tool |
+| Explainability | Yes (narrative) | No | No |
+
+## Compliance Agent — Never Optional
+
+```python
+# ALWAYS run compliance before explainability
+compliance_result = await self.compliance_agent.run(...)
+# Only then proceed to explainability
+explanation = await self.explainability_agent.run(...)
+```
+
+If you are tempted to skip compliance for speed or simplicity — don't.
+
+## MCP Pattern
+
+MCP servers expose typed tool functions. Call them like regular async functions:
+
+```python
+# postgres_mcp.py exposes:
+async def get_customer_signals(customer_id: str) -> CustomerSignals: ...
+async def log_pricing_decision(decision: PricingAuditRecord) -> None: ...
+
+# filesystem_mcp.py exposes:
+async def get_pricing_policy(product: str, tenor_months: int) -> PricingPolicy: ...
+```
+
+MCP tools must validate inputs and handle not-found gracefully (return None, not raise).
+
+## Trace Output
+
+Every agent run must append to a trace list:
+
+```python
+trace.append({
+    "agent": "customer_insight",
+    "status": "success",
+    "mcp_calls": ["get_customer_signals"],
+    "duration_ms": 42,
+    "reason_codes": ["STALE_DATA"]
+})
+```
+
+The trace is returned as part of the final API response for the UI trace panel.
+
+## Orchestrator Error Handling
+
+The orchestrator must handle these failure modes:
+- `CUSTOMER_NOT_FOUND` → return 404 with reason code, stop chain
+- `POLICY_NOT_FOUND` → return 400 with reason code, stop chain
+- `INSUFFICIENT_HISTORY` → return 200 with zero spread, do not stop chain
+- Any unexpected exception → return 500, log full stack trace, return sanitized message

@@ -1,0 +1,34 @@
+---
+description: General project rules — apply to all files
+alwaysApply: true
+---
+
+# General Rules
+
+## Project Context
+This is a retail deposit pricing copilot — a learning project for AI agent orchestration,
+MCP tools, and deterministic pricing in banking. Read `docs/CLAUDE.md` before making changes.
+
+## Code Style
+- Python 3.12+, full type hints on all functions
+- Pydantic v2 syntax only (`model_config = ConfigDict(...)`, not `class Config`)
+- `async/await` throughout — no synchronous DB calls or HTTP calls
+- Imports: stdlib → third-party → local, separated by blank lines
+- No magic numbers — use named constants or config values
+
+## Error Handling
+- Never raise raw exceptions to the API layer
+- All API errors return structured JSON: `{ "error": "...", "code": "REASON_CODE" }`
+- Missing data → apply defaults and reason codes (see CLAUDE.md)
+- Log errors with context before returning error responses
+
+## Naming
+- Agents: `*_agent.py` with class `*Agent`
+- Tools: `*_tool.py` or `*_calculator.py` with plain functions (no classes needed)
+- MCP servers: `*_mcp.py`
+- Models: singular nouns (`Customer`, `PricingRequest`, not `Customers`)
+
+## Comments
+- Explain *why*, not *what*
+- All public functions need docstrings
+- Complex pricing logic needs inline comments referencing the spec

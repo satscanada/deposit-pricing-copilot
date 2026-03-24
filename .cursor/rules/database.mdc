@@ -1,0 +1,84 @@
+---
+description: Database rules — apply when working on db/ or writing SQL
+globs: ["backend/app/db/**/*.py", "scripts/**/*.py"]
+alwaysApply: false
+---
+
+# Database Rules
+
+## PostgreSQL Setup
+- PostgreSQL 16 via Docker Compose
+- pgvector extension is installed but NOT used in Phase 1
+  - Do not add embedding columns or vector queries unless explicitly requested
+  - Extension is present only for future optionality
+
+## Connection
+```python
+# Always use asyncpg pool — never per-request connections
+# backend/app/db/connection.py
+
+import asyncpg
+from typing import AsyncGenerator
+
+_pool: asyncpg.Pool | None = None
+
+async def get_pool() -> asyncpg.Pool:
+    global _pool
+    if _pool is None:
+        _pool = await asyncpg.create_pool(dsn=settings.database_url, min_size=2, max_size=10)
+    return _pool
+```
+
+## Query Layer
+All SQL lives in `backend/app/db/queries.py`. No SQL anywhere else.
+
+```python
+# Correct — query function returns typed model
+async def get_customer_signals(pool: asyncpg.Pool, customer_id: str) -> CustomerSignals | None:
+    row = await pool.fetchrow(
+        "SELECT * FROM customer_signals WHERE customer_id = $1", customer_id
+    )
+    if row is None:
+        return None
+    return CustomerSignals(**dict(row))
+```
+
+## Schema Rules
+- `pricing_audit` is append-only — never UPDATE or DELETE rows from it
+- `signal_freshness_date` must always be populated on insert/update of `customer_signals`
+- Use `$1, $2` parameterized queries — never f-strings with user input
+
+## Staleness Check
+Always check `signal_freshness_date` before scoring:
+
+```python
+from datetime import date, timedelta
+
+STALE_THRESHOLD_DAYS = 90  # also in policy JSON, keep in sync
+
+def is_signal_stale(freshness_date: date) -> bool:
+    return (date.today() - freshness_date).days > STALE_THRESHOLD_DAYS
+```
+
+## Migrations
+For this learning project, manage schema via plain SQL files in `scripts/migrations/`.
+Run with `psql` or via `scripts/seed_db.py`.
+No Alembic needed at MVP stage.
+
+## Docker Compose
+```yaml
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: pricing_copilot
+      POSTGRES_USER: pricing_user
+      POSTGRES_PASSWORD: pricing_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/migrations:/docker-entrypoint-initdb.d
+```
+
+Using `pgvector/pgvector:pg16` image so the extension is available without manual install.

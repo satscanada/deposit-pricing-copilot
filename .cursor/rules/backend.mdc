@@ -1,0 +1,62 @@
+---
+description: Backend rules — apply to all files in backend/
+globs: ["backend/**/*.py"]
+alwaysApply: false
+---
+
+# Backend Rules
+
+## FastAPI
+- All route handlers must be `async def`
+- Use `APIRouter` with prefix and tags — never define routes on `app` directly
+- Response models must be explicit Pydantic types — never `dict` or `Any`
+- Use `HTTPException` only at the API layer; agents return structured results
+
+## Pydantic v2
+```python
+# Always use v2 syntax
+from pydantic import BaseModel, ConfigDict, field_validator
+
+class PricingRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    customer_id: str
+    product: str
+    deposit_amount: Decimal
+    tenor_months: int
+```
+
+## Database
+- All DB access through `backend/app/db/queries.py` — no inline SQL elsewhere
+- Use `asyncpg` for async PostgreSQL connections
+- Connection pooling via `asyncpg.create_pool()` — never create per-request connections
+- `pricing_audit` is append-only — never UPDATE or DELETE from it
+
+## Pricing Calculator
+The `pricing_calculator.py` tool must be:
+- Pure functions only (no class, no side effects, no DB calls, no HTTP calls)
+- Fully unit-testable without any mocks
+- Config-driven — reads weights/tiers from the policy dict passed in, not hardcoded
+
+```python
+# Correct pattern
+def calculate_score(signals: CustomerSignals, policy: PricingPolicy) -> ScoreResult:
+    ...
+
+def map_score_to_tier(score: int, policy: PricingPolicy) -> TierResult:
+    ...
+
+def apply_caps(spread: Decimal, context: CapContext) -> CapResult:
+    ...
+```
+
+## Agents
+- Each agent is a class with a single public async method: `async def run(...) -> AgentResult`
+- Agents receive typed inputs, return typed outputs — never raw dicts
+- Agents call tools or MCP — they never do math or DB queries inline
+- The Compliance Agent must always be invoked before Explainability
+
+## Testing
+- One test file per module: `test_pricing_calculator.py`, `test_compliance.py`, etc.
+- Pricing calculator tests: cover all 5 tiers, all caps, stale signals, missing signals
+- Use `pytest.mark.parametrize` for tier boundary tests
+- No test should require a running database — mock at the query layer

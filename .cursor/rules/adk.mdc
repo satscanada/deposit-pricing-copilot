@@ -1,0 +1,128 @@
+---
+description: Google ADK agent structure rules — apply when working on agents/ or agent.py
+globs: ["backend/app/agents/**/*.py", "backend/agent.py"]
+alwaysApply: false
+---
+
+# Google ADK Rules
+
+## Framework
+This project uses Google ADK (`adk run` / `adk web`) as the agent runner.
+Do NOT use freeform async agent classes. All agents must follow the ADK pattern.
+
+## Model
+Always read the model from environment — never hardcode:
+
+```python
+import os
+from google.adk.agents import Agent
+from google.adk.models.lite_llm import LiteLlm
+
+model = LiteLlm(model=os.environ["GEMINI_MODEL"])
+```
+
+`GEMINI_MODEL` is set in `.env` — value TBD (gemini-2.0-flash or gemini-2.5-pro).
+If the env var is missing, raise a clear startup error — do not fall back silently.
+
+## Agent Entry Point
+`adk run` and `adk web` require a `root_agent` exported from `backend/agent.py`:
+
+```python
+# backend/agent.py  ← ADK entry point
+from google.adk.agents import Agent
+from app.agents.customer_insight import customer_insight_agent
+from app.agents.policy import policy_agent
+from app.agents.pricing_decision import pricing_decision_agent
+from app.agents.compliance import compliance_agent
+from app.agents.explainability import explainability_agent
+
+root_agent = Agent(
+    name="pricing_orchestrator",
+    model=model,
+    description="Orchestrates deposit pricing recommendation flow.",
+    instruction="""
+        You coordinate the deposit pricing workflow.
+        Always invoke agents in order:
+        1. customer_insight → 2. policy → 3. pricing_decision
+        → 4. compliance (always) → 5. explainability
+        Never skip compliance. Never calculate pricing yourself.
+    """,
+    sub_agents=[
+        customer_insight_agent,
+        policy_agent,
+        pricing_decision_agent,
+        compliance_agent,
+        explainability_agent,
+    ]
+)
+```
+
+## Sub-Agent Pattern
+Each agent is an `Agent` instance in its own file, composed into the root:
+
+```python
+# backend/app/agents/customer_insight.py
+from google.adk.agents import Agent
+from app.tools.db_tools import get_customer_signals_tool
+
+customer_insight_agent = Agent(
+    name="customer_insight",
+    model=model,
+    description="Fetches and validates customer relationship signals from PostgreSQL.",
+    instruction="""
+        Fetch customer signals using the get_customer_signals tool.
+        Check signal_freshness_date — if older than 90 days, mark as STALE_DATA.
+        Return structured CustomerSignals. Never query the DB directly.
+    """,
+    tools=[get_customer_signals_tool]
+)
+```
+
+## Tools Pattern
+Tools are plain Python functions. Use `google.adk.tools.FunctionTool` or pass directly:
+
+```python
+# backend/app/tools/db_tools.py
+async def get_customer_signals(customer_id: str) -> dict:
+    """Fetch customer relationship signals from PostgreSQL.
+
+    Args:
+        customer_id: The unique customer identifier.
+
+    Returns:
+        Customer signals dict with freshness date, or error dict if not found.
+    """
+    ...
+```
+
+ADK uses the docstring to describe the tool to the model — keep them accurate and specific.
+
+## Compliance Agent — Never Optional
+The compliance agent MUST be listed in `sub_agents` and MUST be invoked every time.
+The orchestrator instruction must explicitly say "always invoke compliance."
+Do not make it conditional on tier or spread value.
+
+## LLM-Only Agents
+Only these agents use the LLM (Gemini):
+- `pricing_orchestrator` — routing and coordination
+- `explainability` — generating explanation and NBA text
+
+All other agents use LLM for tool invocation only — they do not generate free-form text.
+The pricing calculation itself happens in deterministic tools, not in any agent prompt.
+
+## adk web (Development UI)
+Before building the React frontend (Phase 5), use `adk web` for end-to-end testing:
+
+```bash
+cd backend
+adk web
+```
+
+This gives a built-in chat interface connected to `root_agent`.
+Test all 5 customer personas (C001–C005) here before touching frontend code.
+
+## Never Do This
+- Never hardcode the model name — always use `os.environ["GEMINI_MODEL"]`
+- Never call sub-agents directly from code — compose via `sub_agents=[...]`
+- Never put pricing math in agent instructions or tool docstrings
+- Never skip compliance by making it a conditional sub-agent
