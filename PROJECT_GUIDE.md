@@ -17,11 +17,12 @@
 ```
 deposit-pricing-copilot/
 │
-├── PROJECT_GUIDE.md           ← YOU ARE HERE — read this first
+├── README.md                  ← Setup, scripts, phase status (start here for install)
+├── PROJECT_GUIDE.md           ← YOU ARE HERE — file map and reading order
 │
 ├── CLAUDE.md                  ← Claude Code CLI entry point (terse, task-oriented)
 ├── CURSOR_START.md            ← Cursor session start prompt + STATUS.md template
-├── STATUS.md                  ← [YOU CREATE THIS] live task tracker across sessions
+├── STATUS.md                  ← Live task tracker (committed; update every session)
 │
 ├── docs/
 │   ├── use_case_a_v2.md           ← Business spec and requirements (source of truth)
@@ -47,6 +48,13 @@ deposit-pricing-copilot/
 **What:** Master orientation document.
 **When to read:** First time in the repo. After a long break. When onboarding someone.
 **Do not edit** unless the project structure itself changes.
+
+---
+
+### `README.md`
+**What:** Human-facing quick start — clone URL, prerequisites, `.env`, Docker, seed, run API, pytest, script table.
+**When to read:** Before first local run. When sharing the repo (GitHub landing page).
+**Key contents:** Phase 1 complete; **Phase 2** is next; points to `STATUS.md` and `docs/DEVELOPMENT_PLAN.md`.
 
 ---
 
@@ -85,23 +93,24 @@ Cursor has no context, will generate code based on assumptions, and will
 not track progress.
 
 #### Part 2 — The `STATUS.md` Template
-The template under `## STATUS.md TEMPLATE` is what you copy to create
-`STATUS.md` at repo root before your first session. It contains:
+The template under `## STATUS.md TEMPLATE` is the canonical layout for
+`STATUS.md`. The repo includes a populated `STATUS.md` — keep it updated.
+It contains:
 - All phases and tasks as checkboxes
 - Completed tasks log (updated each session)
 - Decisions log (permanent record of architectural choices)
 
-`STATUS.md` is **not** included in the repo — you create it locally.
-It is your cross-session memory. Never let it go stale.
+If you clone and `STATUS.md` is missing (e.g. old fork), copy the template
+from `CURSOR_START.md` → `## STATUS.md TEMPLATE`.
 
 **Tool:** Cursor exclusively.
 
 ---
 
-### `STATUS.md` (you create this)
+### `STATUS.md`
 **What:** Live task tracker. The single source of truth for where you are.
 **When to read/update:** Every Cursor session — read at start, update at end.
-**How to create:** Copy the template from `CURSOR_START.md` → `## STATUS.md TEMPLATE`.
+**How to create:** Copy the template from `CURSOR_START.md` if the file is absent.
 
 Structure:
 ```
@@ -289,9 +298,9 @@ You sit down to work
   ├─ First time ever?
   │    Read PROJECT_GUIDE.md (this file)
   │    Read docs/use_case_a_v2.md  (understand what you're building)
-  │    Read docs/DEVELOPMENT_PLAN.md  (understand all phases)
-  │    Create STATUS.md from CURSOR_START.md template
-  │    Start Phase 1
+│    Read docs/DEVELOPMENT_PLAN.md  (understand all phases)
+│    Open STATUS.md (or create from CURSOR_START.md template if missing)
+│    Continue from current phase (e.g. Phase 2 — pricing calculator)
   │
   ├─ Returning to work?
   │    Open STATUS.md → find active task
@@ -327,9 +336,10 @@ builds understanding correctly:
 | 5 | `docs/CLAUDE.md` | Full technical context — stack, agents, signals |
 | 6 | `docs/session_context_architecture.md` | Context flow — before any agent code |
 | 7 | `docs/guardrails_edictum.md` | Safety — understand the gap before Phase 7 |
-| 8 | `CURSOR_START.md` | Workflow — create STATUS.md, start coding |
+| 8 | `README.md` | Install and run — Docker, `.env`, scripts |
+| 9 | `CURSOR_START.md` | Workflow — STATUS.md, Cursor rules |
 
-Reading 1–7 before writing code takes about 45 minutes.
+Reading 1–7 (and `README.md` if you are setting up locally) before writing code takes about 45–60 minutes.
 It prevents several days of re-work.
 
 ---
@@ -360,7 +370,7 @@ Read these files in order:
   1. CLAUDE.md
   2. docs/CLAUDE.md
   3. docs/DEVELOPMENT_PLAN.md
-  4. STATUS.md  ← if missing, tell me and I will create it
+  4. STATUS.md  ← if missing, create from CURSOR_START.md template
 
 If starting Phase 4: also read docs/session_context_architecture.md
 
@@ -411,6 +421,7 @@ suggests something that violates these, stop and correct it.
 | Version | Change | Date |
 |---|---|---|
 | 1.0 | Initial creation covering all 13 files | [today] |
+| 1.1 | Phase 1 complete: README, STATUS in repo, scripts tree, reading order + Cursor prompt tweaks | 2026-03-24 |
 
 ---
 

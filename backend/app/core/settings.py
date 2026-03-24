@@ -1,0 +1,65 @@
+"""Settings from environment (repo `.env` and optional `backend/.env`)."""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import AliasChoices, Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# backend/app/core/settings.py -> parents[2] == backend/, parents[3] == repo root
+_BACKEND_ROOT: Path = Path(__file__).resolve().parents[2]
+_REPO_ROOT: Path = Path(__file__).resolve().parents[3]
+
+
+class Settings(BaseSettings):
+    """Runtime configuration loaded from repo `.env` (and optional `backend/.env`)."""
+
+    model_config = SettingsConfigDict(
+        env_file=(
+            str(_REPO_ROOT / ".env"),
+            str(_REPO_ROOT / "backend" / ".env"),
+        ),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    database_url: str = Field(
+        description="Async PostgreSQL URL for asyncpg (postgresql://...)",
+    )
+    google_api_key: str = Field(
+        default="",
+        validation_alias=AliasChoices("GOOGLE_API_KEY", "google_api_key"),
+        description="Google AI Studio API key; used in Phase 4+ (ADK / google-genai).",
+    )
+    google_genai_use_vertexai: bool = Field(
+        default=False,
+        validation_alias=AliasChoices(
+            "GOOGLE_GENAI_USE_VERTEXAI",
+            "google_genai_use_vertexai",
+        ),
+        description="false = AI Studio, true = Vertex AI",
+    )
+    gemini_model: str = Field(
+        default="gemini-2.0-flash",
+        validation_alias=AliasChoices("GEMINI_MODEL", "gemini_model"),
+        description="Gemini model id for ADK / google-genai (from env).",
+    )
+    pricing_policy_dir: Path = Field(
+        default=Path("./config"),
+        description="Policy JSON directory; relative paths resolve under backend/.",
+    )
+
+    @field_validator("pricing_policy_dir", mode="before")
+    @classmethod
+    def _resolve_pricing_policy_dir(cls, value: Path | str) -> Path:
+        """Anchor relative policy paths to `backend/` so cwd does not matter."""
+        path = Path(value)
+        if path.is_absolute():
+            return path.resolve()
+        return (_BACKEND_ROOT / path).resolve()
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return cached settings instance (suitable for FastAPI Depends)."""
+    return Settings()

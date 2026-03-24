@@ -4,13 +4,13 @@
 > Update this file at the end of every task. Never let it go stale.
 
 ## Current Phase
-Phase 1 — Foundation
+Phase 2 — Pricing Calculator Tool
 
 ## Active Task
-🔄 Task 1.3 — .env.example + settings.py (pydantic-settings, DATABASE_URL, ANTHROPIC_API_KEY)
+🔄 Task 2.1 — handle_defaults() — stale/missing signal logic + reason codes
 
 ## Last Updated
-2026-03-24 09:34 MDT [TOOL USED: Cursor]
+2026-03-24 12:05 MDT [TOOL USED: Cursor]
 
 ---
 
@@ -18,13 +18,13 @@ Phase 1 — Foundation
 
 - [x] 1.1 — uv workspace + pyproject.toml (FastAPI, asyncpg, pydantic v2, google-genai, google-adk, pytest) ✅ 2026-03-24 09:24 MDT
 - [x] 1.2 — docker-compose.yml (pgvector/pgvector:pg16, env vars, volume mount) ✅ 2026-03-24 09:34 MDT
-- [ ] 1.3 — .env.example + settings.py (pydantic-settings, DATABASE_URL, ANTHROPIC_API_KEY)
-- [ ] 1.4 — DB schema SQL (customers, customer_signals, pricing_audit tables)
-- [ ] 1.5 — scripts/seed_db.py (5 customer personas: C001–C005)
-- [ ] 1.6 — pricing_policy_TD_1Y.json (base_rate, score_tiers, caps, signal_weights)
-- [ ] 1.7 — Pydantic models (CustomerSignals, PricingRequest, PricingResponse, PricingPolicy)
-- [ ] 1.8 — FastAPI app skeleton + GET /health endpoint
-- [ ] 1.9 — Phase 1 smoke test: docker compose up → seed → GET /health → 200 ✓
+- [x] 1.3 — .env.example + settings.py (pydantic-settings, DATABASE_URL, Google AI env) ✅ 2026-03-24 11:11 MDT
+- [x] 1.4 — DB schema SQL (customers, customer_signals, pricing_audit tables) ✅ 2026-03-24 11:14 MDT
+- [x] 1.5 — scripts/seed_db.py (5 customer personas: C001–C005) ✅ 2026-03-24 11:22 MDT
+- [x] 1.6 — pricing_policy_TD_1Y.json (base_rate, score_tiers, caps, signal_weights) ✅ 2026-03-24 11:38 MDT
+- [x] 1.7 — Pydantic models (CustomerSignals, PricingRequest, PricingResponse, PricingPolicy) ✅ 2026-03-24 11:38 MDT
+- [x] 1.8 — FastAPI app skeleton + GET /health endpoint ✅ 2026-03-24 11:38 MDT
+- [x] 1.9 — Phase 1 smoke test: docker compose up → seed → GET /health → 200 ✓ ✅ 2026-03-24 11:38 MDT
 
 ## Phase 2 — Pricing Calculator Tool
 
@@ -94,6 +94,14 @@ Phase 1 — Foundation
 |---|---|---|---|
 | 1.1 | 2026-03-24 09:24 MDT | Cursor | Created backend `pyproject.toml` and verified with `uv sync` |
 | 1.2 | 2026-03-24 09:34 MDT | Cursor | Added `docker-compose.yml` with PostgreSQL pg16 + persistent volume and healthcheck |
+| 1.3 | 2026-03-24 11:11 MDT | Cursor | `.env.example` + `backend/app/core/settings.py` (`get_settings`), Google/Gemini vars (not Anthropic) |
+| 1.4 | 2026-03-24 11:14 MDT | Cursor | `scripts/migrations/001_initial_schema.sql`; applied via `docker compose exec … psql` ✓ |
+| — | 2026-03-24 11:22 MDT | Cursor | `scripts/db_teardown.sql` + `scripts/db_teardown.sh` (drop tables; re-run migration after) |
+| 1.5 | 2026-03-24 11:22 MDT | Cursor | `scripts/seed_db.py` asyncpg upsert C001–C005; compose Postgres on host **5433** (see Decisions) |
+| 1.6 | 2026-03-24 11:38 MDT | Cursor | `backend/config/pricing_policy_TD_1Y.json` per dev plan |
+| 1.7 | 2026-03-24 11:38 MDT | Cursor | `app/models/` — Customer, CustomerSignals, PricingPolicy (+ScoreTier, Caps), PricingRequest/Response |
+| 1.8 | 2026-03-24 11:38 MDT | Cursor | `app/main.py` FastAPI + `/health`; settings env aliases; `pytest` `pythonpath` |
+| 1.9 | 2026-03-24 11:38 MDT | Cursor | `scripts/run_api.sh` + `phase1_smoke.sh`; tests `test_health`, `test_policy_json`; CLAUDE run cmds use `--env-file` |
 
 ---
 
@@ -108,3 +116,5 @@ Phase 1 — Foundation
 | PostgreSQL not CockroachDB | Simpler dev, pgvector-ready | [from spec] |
 | Compliance Agent always mandatory | Regulatory discipline | [from spec] |
 | Google ADK + [GEMINI_MODEL] not Anthropic SDK | Aligns with Google AI Studio key and ADK learning goal | [updated] |
+| Docker Postgres published on host port **5433** | Avoids clash when local Postgres already uses **5432** | 2026-03-24 |
+| `uv run --env-file ../.env` + `scripts/run_api.sh` | Loads repo `.env` (Google keys, DB URL) for seed/API; Pydantic also reads same files | 2026-03-24 |

@@ -87,7 +87,7 @@ uv run python scripts/seed_db.py
 ## Environment Variables
 
 ```
-DATABASE_URL=postgresql://pricing_user:pricing_pass@localhost:5432/pricing_copilot
+DATABASE_URL=postgresql://pricing_user:pricing_pass@localhost:5433/pricing_copilot
 GOOGLE_API_KEY=AIza...                  # Google AI Studio API key
 GOOGLE_GENAI_USE_VERTEXAI=false         # false = AI Studio, true = Vertex AI
 GEMINI_MODEL=                           # Set before Phase 4 — e.g. gemini-2.0-flash or gemini-2.5-pro

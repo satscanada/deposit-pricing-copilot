@@ -1,0 +1,31 @@
+{
+  "product": "TD_1Y",
+  "tenor_months": 12,
+  "base_rate": 4.25,
+  "score_tiers": [
+    { "min": 0, "max": 19, "tier": "STANDARD", "spread": 0.0 },
+    { "min": 20, "max": 39, "tier": "SILVER", "spread": 0.03 },
+    { "min": 40, "max": 59, "tier": "GOLD", "spread": 0.06 },
+    { "min": 60, "max": 79, "tier": "PLATINUM", "spread": 0.1 },
+    { "min": 80, "max": 100, "tier": "ELITE", "spread": 0.15 }
+  ],
+  "caps": {
+    "max_spread": 0.2,
+    "segment_caps": {
+      "STANDARD": 0.05,
+      "PREMIUM": 0.2
+    },
+    "product_cap": 0.15
+  },
+  "signal_weights": {
+    "avg_monthly_balance_gte_100k": 30,
+    "has_investment_product": 20,
+    "product_holding_count_gte_3": 15,
+    "intl_remittance_count_gte_2": 10,
+    "salary_credit_count_gte_3": 10,
+    "local_transfer_count_gte_10": 5,
+    "tenure_months_gt_24": 5,
+    "segment_premium": 5
+  },
+  "stale_signal_threshold_days": 90
+}

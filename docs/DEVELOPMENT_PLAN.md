@@ -9,9 +9,8 @@ and deterministic pricing logic in a retail banking context.
 - Backend: Python 3.12+, FastAPI, Pydantic v2
 - Database: PostgreSQL 16 (pgvector-ready)
 - Agent Framework: Google ADK (adk run / adk web)
-- LLM: [GEMINI_MODEL] via Google AI Studio API key
-  → Model TBD — candidates: gemini-2.0-flash (fast/cheap), gemini-2.5-pro (most capable)
-  → Set GEMINI_MODEL in .env before Phase 4. Update this line when decided.
+- LLM: `GEMINI_MODEL` via Google AI Studio API key (set in repo `.env`; see `.env.example`)
+  → Default in examples: `gemini-2.0-flash` — change in `.env` before Phase 4 if you prefer another model.
 - LLM SDK: google-genai Python SDK
 - MCP: Custom MCP servers (filesystem + PostgreSQL)
 - Frontend: React + Vite + shadcn/ui
@@ -35,50 +34,40 @@ deposit-pricing-copilot/
 │   ├── CLAUDE.md               ← Claude Code context
 │   └── architecture.md
 ├── backend/
-│   ├── agent.py                    ← ADK entry point (exposes root_agent)
 │   ├── app/
-│   │   ├── main.py
-│   │   ├── api/
-│   │   │   └── v1/
-│   │   │       └── pricing.py
-│   │   ├── agents/
-│   │   │   ├── orchestrator.py
-│   │   │   ├── customer_insight.py
-│   │   │   ├── policy.py
-│   │   │   ├── pricing_decision.py
-│   │   │   ├── compliance.py
-│   │   │   └── explainability.py
+│   │   ├── main.py                 ← FastAPI app + GET /health (Phase 1)
+│   │   ├── core/
+│   │   │   └── settings.py         ← pydantic-settings, loads repo `.env`
+│   │   ├── api/                    ← Phase 4+ (pricing routes)
+│   │   ├── agents/                 ← Phase 4+
 │   │   ├── tools/
-│   │   │   ├── pricing_calculator.py   ← deterministic, no LLM
+│   │   │   ├── pricing_calculator.py   ← Phase 2 (deterministic, no LLM)
 │   │   │   └── mock_data_generator.py
-│   │   ├── mcp/
-│   │   │   ├── postgres_mcp.py
-│   │   │   └── filesystem_mcp.py
-│   │   ├── models/
-│   │   │   ├── customer.py
-│   │   │   ├── pricing.py
-│   │   │   └── policy.py
-│   │   └── db/
-│   │       ├── connection.py
-│   │       └── queries.py
+│   │   ├── mcp/                    ← Phase 3
+│   │   ├── models/                 ← Phase 1 (Customer, signals, policy, pricing API models)
+│   │   └── db/                     ← async queries (Phase 1+)
 │   ├── config/
 │   │   └── pricing_policy_TD_1Y.json
 │   ├── tests/
-│   │   ├── test_pricing_calculator.py
+│   │   ├── test_health.py
+│   │   ├── test_policy_json.py
+│   │   ├── test_pricing_calculator.py  ← Phase 2
 │   │   ├── test_compliance.py
 │   │   └── test_agents.py
+│   ├── agent.py                    ← ADK entry (Phase 4)
 │   └── pyproject.toml
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── PricingInput.tsx
-│   │   │   ├── PricingOutput.tsx
-│   │   │   └── TracePanel.tsx
-│   │   └── App.tsx
-│   └── package.json
+├── frontend/                       ← Phase 5 (scaffold not started)
 ├── scripts/
-│   └── seed_db.py
+│   ├── migrations/
+│   │   └── 001_initial_schema.sql
+│   ├── seed_db.py
+│   ├── db_teardown.sql
+│   ├── db_teardown.sh
+│   ├── run_api.sh
+│   └── phase1_smoke.sh
 ├── docker-compose.yml
+├── README.md
+├── STATUS.md
 └── .env.example
 ```
 
@@ -86,19 +75,22 @@ deposit-pricing-copilot/
 
 ## Phase Breakdown
 
-### Phase 1 — Foundation (Week 1)
+### Phase 1 — Foundation (Week 1) ✅ **COMPLETE** (2026-03-24)
 **Goal:** PostgreSQL running, schema seeded, policy config file in place.
 
 Tasks:
-- [ ] Set up uv workspace + pyproject.toml (FastAPI, asyncpg, pydantic v2, google-genai, google-adk, pytest)
-- [ ] Docker Compose with PostgreSQL 16
-- [ ] Create DB schema (customers, customer_signals, pricing_audit)
-- [ ] Seed 5 customer personas (low/mid/high value + edge cases)
-- [ ] Create pricing_policy_TD_1Y.json
-- [ ] Write Pydantic models for Customer, PricingRequest, PricingResponse
-- [ ] Basic FastAPI app with health endpoint
+- [x] Set up uv workspace + pyproject.toml (FastAPI, asyncpg, pydantic v2, google-genai, google-adk, pytest)
+- [x] Docker Compose with PostgreSQL 16 (`pgvector/pgvector:pg16`; host port **5433** to avoid local Postgres on 5432)
+- [x] Create DB schema (customers, customer_signals, pricing_audit) — `scripts/migrations/001_initial_schema.sql`
+- [x] Seed 5 customer personas (C001–C005) — `scripts/seed_db.py`
+- [x] Create `backend/config/pricing_policy_TD_1Y.json`
+- [x] Write Pydantic models (`Customer`, `CustomerSignals`, `PricingRequest`, `PricingResponse`, `PricingPolicy` + tier/caps types)
+- [x] Basic FastAPI app with health endpoint — `backend/app/main.py`
+- [x] `.env.example` + settings; helper scripts `scripts/run_api.sh`, `scripts/phase1_smoke.sh`; DB teardown `scripts/db_teardown.*`
 
-Deliverable: `docker compose up` → DB seeded → `GET /health` returns 200
+**Verification:** `cd backend && uv run pytest` (health + policy JSON tests). Full stack: `./scripts/phase1_smoke.sh` (requires repo `.env` with `DATABASE_URL` using `localhost:5433`).
+
+Deliverable: `docker compose up` → DB seeded → `GET /health` returns 200 ✓
 
 ---
 

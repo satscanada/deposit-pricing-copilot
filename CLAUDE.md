@@ -207,19 +207,19 @@ Score maps to tier → tier maps to spread (defined in policy JSON).
 ## Running the Project
 
 ```bash
-# Start PostgreSQL
+# From repository root (unless noted)
 docker compose up -d
 
-# Install deps
+docker compose exec -T postgres psql -U pricing_user -d pricing_copilot -v ON_ERROR_STOP=1 \
+  < scripts/migrations/001_initial_schema.sql
+
 cd backend && uv sync
 
-# Seed DB
-uv run python scripts/seed_db.py
+# Seed / API: pass repo `.env` so DATABASE_URL (use localhost:5433), GOOGLE_API_KEY, GEMINI_MODEL load
+uv run --env-file ../.env python ../scripts/seed_db.py
+uv run --env-file ../.env uvicorn app.main:app --reload
+# Or from repo root: ./scripts/run_api.sh
 
-# Start API
-uv run uvicorn app.main:app --reload
-
-# Run tests
 uv run pytest
 ```
 
