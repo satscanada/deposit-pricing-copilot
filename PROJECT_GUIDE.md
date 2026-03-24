@@ -74,19 +74,23 @@ Claude Code reads this automatically when run from the repo root.
 ---
 
 ### `CURSOR_START.md`
-**What:** Two things in one file — the Cursor composer start prompt, and the
-`STATUS.md` template.
-**When to read:** At the start of every Cursor session.
+**What:** Cursor composer **start prompts** (one marked *current* for your phase), the
+**`STATUS.md` template**, and a mandatory **## After each phase ends** checklist.
+**When to read:** At the start of every Cursor session; at the end of any session that
+finishes a **whole phase**.
 
 #### Part 1 — The Start Prompt
-Copy the block under `## PASTE THIS INTO CURSOR COMPOSER AT SESSION START`
-and paste it into Cursor's composer (Cmd+I / Ctrl+I) to open a new session.
+Copy the fenced block under **`## PASTE THIS — PHASE N SESSION START (current)`**
+(or the generic Phase 3+ block if that is current) and paste it into Cursor's composer
+(Cmd+I / Ctrl+I).
 
 This prompt:
-- Tells Cursor to read 4 context files before generating any code
-- Sets 5 reasoning rules to prevent context window blowup
-- Instructs Cursor to read `STATUS.md` and work only on the active task
-- Requires Cursor to update `STATUS.md` at the end of every session
+- Tells Cursor which docs to read before generating code (phase-specific list)
+- Sets reasoning rules (one task per session, confirm before coding, update `STATUS.md`)
+- **Rule 7 / phase rollover:** when every task in a phase is ✅ in `STATUS.md`, update
+  **`CURSOR_START.md`** in the same session so the next phase’s prompt becomes *current*
+  (see **## After each phase ends** in that file). You should not need to remind the AI
+  each time if this rule is followed.
 
 **Never skip this prompt.** Starting a Cursor session without it means
 Cursor has no context, will generate code based on assumptions, and will

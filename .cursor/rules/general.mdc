@@ -32,3 +32,10 @@ MCP tools, and deterministic pricing in banking. Read `docs/CLAUDE.md` before ma
 - Explain *why*, not *what*
 - All public functions need docstrings
 - Complex pricing logic needs inline comments referencing the spec
+
+## Cursor session hygiene
+- End of **every** task: update `STATUS.md` (✅ + timestamp, next 🔄).
+- End of **last task in a phase** (all phase checkboxes ✅): also update **`CURSOR_START.md`**
+  per **## After each phase ends** — promote the next phase’s paste prompt to *(current)*,
+  refresh the top blurb and `STATUS.md` template example, add a short “phase complete” note.
+  Do not skip this unless the user explicitly defers documentation updates.

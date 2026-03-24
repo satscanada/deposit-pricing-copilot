@@ -2,6 +2,8 @@
 
 > Single source of truth for dev progress across Cursor, VSCode, and Claude Code sessions.
 > Update this file at the end of every task. Never let it go stale.
+> When **every task in a phase** is complete, also update **CURSOR_START.md** so the next phase’s
+> composer prompt is marked current — see **## After each phase ends** in `CURSOR_START.md`.
 
 ## Current Phase
 Phase 2 — Pricing Calculator Tool
@@ -10,7 +12,7 @@ Phase 2 — Pricing Calculator Tool
 🔄 Task 2.1 — handle_defaults() — stale/missing signal logic + reason codes
 
 ## Last Updated
-2026-03-24 12:05 MDT [TOOL USED: Cursor]
+2026-03-24 13:14 MDT [TOOL USED: Cursor]
 
 ---
 

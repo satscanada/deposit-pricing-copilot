@@ -75,6 +75,10 @@ deposit-pricing-copilot/
 
 ## Phase Breakdown
 
+When a **phase is fully complete** in `STATUS.md`, update **`CURSOR_START.md`** so the primary
+Cursor paste prompt targets the **next** phase (see **## After each phase ends** in that file).
+That keeps onboarding prompts in sync without manual reminders.
+
 ### Phase 1 — Foundation (Week 1) ✅ **COMPLETE** (2026-03-24)
 **Goal:** PostgreSQL running, schema seeded, policy config file in place.
 
