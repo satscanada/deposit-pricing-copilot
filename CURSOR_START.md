@@ -1,6 +1,6 @@
 # CURSOR START PROMPT — Deposit Pricing Copilot
 
-> **Current work: Phase 3 — MCP Servers.** Paste the fenced block below into Cursor composer for new sessions.
+> **Current work: Phase 3A — LiteLLM gateway.** Paste the fenced block below into Cursor composer for new sessions.
 
 ---
 
@@ -18,24 +18,24 @@ When every task in a phase is ✅ in `STATUS.md`:
 
 ## Done so far
 
-Phases **1–2** are complete (foundation + deterministic `pricing_calculator`). Details: **STATUS.md**, **docs/DEVELOPMENT_PLAN.md**. Active coding is **Phase 3** only unless you are fixing earlier work.
+Phases **1–3** are complete (foundation, calculator, **MCP**: `app/mcp/*`, `app/db/queries.py`, `tests/test_mcp_tools.py`). Next: **Phase 3A** (LiteLLM). See **STATUS.md**, **docs/DEVELOPMENT_PLAN.md**.
 
 ---
 
-## PASTE THIS — PHASE 3 (current)
+## PASTE THIS — PHASE 3A (current)
 
 ```
 You are a senior Python/FastAPI engineer helping build a Retail Deposit Pricing Copilot.
-Learning focus: AI agent orchestration, MCP tools, deterministic pricing in banking.
+Learning focus: AI agent orchestration, MCP tools, deterministic pricing, LiteLLM gateway.
 
 ## READ FIRST (in order)
 
 1. CLAUDE.md                    (root — context and do-nots)
-2. docs/CLAUDE.md               (stack, agents, signal weights)
-3. docs/DEVELOPMENT_PLAN.md     (Phase 3: MCP tasks)
-4. STATUS.md                    (next task: 3.x)
+2. docs/CLAUDE.md               (stack, agents, env vars)
+3. docs/DEVELOPMENT_PLAN.md     (Phase 3A LiteLLM tasks)
+4. STATUS.md                    (next task: 3A.x)
 
-Optional context: backend/app/tools/pricing_calculator.py (what agents will call later).
+Context: Phase 3 MCP servers live under backend/app/mcp/ (postgres + filesystem).
 
 **Phase 4+ (agents):** read docs/session_context_architecture.md before agent code.
 
@@ -43,18 +43,19 @@ Do not write code until you have read 1–4. Confirm: "Read context. Current pha
 
 ## Rules
 
-1. One task from STATUS.md per session (e.g. 3.1 only).
+1. One task from STATUS.md per session (e.g. 3A.1 only).
 2. Say what you will build in 2–3 sentences; wait for "go ahead" before coding.
-3. No extra scope — no ADK wiring or pricing API routes unless the task says so.
+3. No extra scope — no full ADK agent chain until Phase 4 unless the task says so.
 4. Short reasoning only (max ~5 bullets).
 5. Prefer one file at a time for large changes.
 6. Update STATUS.md after each task (✅ + time; next 🔄).
 7. When a **whole phase** finishes, roll this file per CURSOR_START.md ## After each phase ends.
 
-## Session goal — Phase 3
+## Session goal — Phase 3A
 
-**MCP Servers:** implement under backend/app/mcp/ per DEVELOPMENT_PLAN — PostgreSQL tools
-(get_customer_signals, log_pricing_decision), filesystem tool (get_pricing_policy), then standalone tests (3.4).
+**LiteLLM:** run proxy (Docker Compose or CLI); Google AI Studio key **only** on LiteLLM;
+wire `LITELLM_BASE_URL`, `LITELLM_API_KEY`, `LLM_MODEL` in settings + `.env.example`;
+smoke test OpenAI-compatible → Gemini; document start order in README/docs.
 
 If the next task is unclear, ask. Do not guess.
 ```
@@ -69,10 +70,10 @@ Live **STATUS.md** in the repo is authoritative. For a reset, align with this sh
 # STATUS.md — Deposit Pricing Copilot
 
 ## Current Phase
-Phase 3 — MCP Servers
+Phase 3A — LiteLLM gateway
 
 ## Active Task
-🔄 Task 3.1 — postgres_mcp.py: get_customer_signals(customer_id)
+🔄 Task 3A.1 — LiteLLM running (Compose or CLI); Google key on LiteLLM only
 
 ## Last Updated
 [DATE] [TOOL]
@@ -86,13 +87,13 @@ Phase 3 — MCP Servers
 
 ## How to use
 
-**Cursor:** Composer → paste **PASTE THIS — PHASE 3** above → work one task → update **STATUS.md** (and **CURSOR_START.md** if a full phase just completed).
+**Cursor:** Composer → paste **PASTE THIS — PHASE 3A** above → work one task → update **STATUS.md** (and **CURSOR_START.md** if a full phase just completed).
 
 **VSCode / Claude (no code):**  
-`Read docs/CLAUDE.md and STATUS.md. Current task: [3.x]. [Review / design only].`
+`Read docs/CLAUDE.md and STATUS.md. Current task: [3A.x]. [Review / design only].`
 
 **Claude Code CLI (narrow generation):**  
-`Read CLAUDE.md and STATUS.md. Implement only task 3.x in [path]. No other files unless required.`
+`Read CLAUDE.md and STATUS.md. Implement only task 3A.x in [path]. No other files unless required.`
 
 ---
 

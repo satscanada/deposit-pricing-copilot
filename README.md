@@ -12,9 +12,10 @@ Learning project: **AI agent orchestration**, **MCP tools**, and **deterministic
 | Phase | State |
 |--------|--------|
 | **Phase 1 — Foundation** | ✅ Complete (DB, policy JSON, Pydantic models, FastAPI `/health`, seed scripts) |
-| **Phase 2 — Pricing calculator** | Next — see `STATUS.md` task 2.1 |
+| **Phase 2 — Pricing calculator** | ✅ Complete — see `STATUS.md` |
+| **Phase 3+ — MCP, LiteLLM, agents** | See `STATUS.md` / `docs/DEVELOPMENT_PLAN.md` |
 
-Authoritative task list: **`STATUS.md`**. Engineering plan: **`docs/DEVELOPMENT_PLAN.md`**. Onboarding: **`PROJECT_GUIDE.md`**.
+Authoritative task list: **`STATUS.md`**. Engineering plan: **`docs/DEVELOPMENT_PLAN.md`**. Onboarding: **`PROJECT_GUIDE.md`**. **LiteLLM (manual):** [`docs/litellm_setup.md`](docs/litellm_setup.md).
 
 ---
 
@@ -44,7 +45,7 @@ Authoritative task list: **`STATUS.md`**. Engineering plan: **`docs/DEVELOPMENT_
    Edit `.env`:
 
    - **`DATABASE_URL`** — must use host port **`5433`** (Docker maps Postgres `5432` → host `5433` so it does not clash with a local Postgres on `5432`).
-   - **`GOOGLE_API_KEY`**, **`GEMINI_MODEL`**, **`GOOGLE_GENAI_USE_VERTEXAI`** — used from Phase 4 onward; safe to set now.
+   - **`LITELLM_BASE_URL`**, **`LITELLM_API_KEY`**, **`LLM_MODEL`** — backend talks to **LiteLLM** from Phase 4 onward (Phase 3A: run LiteLLM with your Google AI Studio key on the proxy only). See `docs/DEVELOPMENT_PLAN.md` Phase 3A.
 
 3. **Database**
 
@@ -95,6 +96,9 @@ Authoritative task list: **`STATUS.md`**. Engineering plan: **`docs/DEVELOPMENT_
 | Script | Purpose |
 |--------|---------|
 | `scripts/run_api.sh` | Start FastAPI with repo `.env` |
+| `scripts/run_mcp_postgres.sh` | MCP stdio server: Postgres tools (`get_customer_signals`, `log_pricing_decision`) |
+| `scripts/run_mcp_filesystem.sh` | MCP stdio server: `get_pricing_policy` (read-only policy JSON) |
+| `scripts/litellm_smoke.sh` | After LiteLLM is up: test `/v1/chat/completions` using `.env` (Phase 3A) |
 | `scripts/phase1_smoke.sh` | Compose up → schema if needed → seed → uvicorn → `curl /health` |
 | `scripts/db_teardown.sh` | Drop app tables (then re-run migration SQL) |
 
@@ -102,7 +106,7 @@ Authoritative task list: **`STATUS.md`**. Engineering plan: **`docs/DEVELOPMENT_
 
 ## Project layout (high level)
 
-- `backend/app/` — FastAPI app, settings, Pydantic models  
+- `backend/app/` — FastAPI app, settings, Pydantic models, `mcp/` (stdio MCP servers), `db/queries.py`  
 - `backend/config/` — `pricing_policy_TD_1Y.json`  
 - `scripts/` — migrations, seed, smoke, API runner  
 - `docs/` — spec, development plan, architecture  

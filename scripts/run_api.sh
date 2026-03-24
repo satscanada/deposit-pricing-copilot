@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start the FastAPI app with repo-root `.env` (DATABASE_URL, GOOGLE_API_KEY, GEMINI_MODEL, …).
+# Start the FastAPI app with repo-root `.env` (DATABASE_URL, LITELLM_* / LLM_MODEL for Phase 4+, …).
 # Usage: from repo root, ./scripts/run_api.sh
 # Optional: UVICORN_RELOAD=false ./scripts/run_api.sh
 

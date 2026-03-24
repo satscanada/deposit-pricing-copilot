@@ -9,9 +9,10 @@ and deterministic pricing logic in a retail banking context.
 - Backend: Python 3.12+, FastAPI, Pydantic v2
 - Database: PostgreSQL 16 (pgvector-ready)
 - Agent Framework: Google ADK (adk run / adk web)
-- LLM: `GEMINI_MODEL` via Google AI Studio API key (set in repo `.env`; see `.env.example`)
-  → Default in examples: `gemini-2.0-flash` — change in `.env` before Phase 4 if you prefer another model.
-- LLM SDK: google-genai Python SDK
+- **LLM gateway: [LiteLLM](https://github.com/BerriAI/litellm)** (self-hosted proxy)
+  - **Google AI Studio API key lives only on the LiteLLM service** (not in the backend app for production-style runs).
+  - Backend / ADK call LiteLLM’s **OpenAI-compatible API** (`base_url` + proxy key); **model id** is whatever LiteLLM is configured to route (e.g. `gemini/gemini-2.0-flash`). Change models by updating LiteLLM config or the env model string—no Google key rotation in the app.
+- LLM SDK: ADK **`LiteLlm`** (and related client config) targeting LiteLLM; direct `google-genai` only if you add an optional dev bypass (not the default path in this plan).
 - MCP: Custom MCP servers (filesystem + PostgreSQL)
 - Frontend: React + Vite + shadcn/ui
 - Dev Tools: uv, ruff, mypy, pytest
@@ -43,15 +44,16 @@ deposit-pricing-copilot/
 │   │   ├── tools/
 │   │   │   ├── pricing_calculator.py   ← Phase 2 (deterministic, no LLM)
 │   │   │   └── mock_data_generator.py
-│   │   ├── mcp/                    ← Phase 3
+│   │   ├── mcp/                    ← Phase 3 (postgres_mcp.py, filesystem_mcp.py)
 │   │   ├── models/                 ← Phase 1 (Customer, signals, policy, pricing API models)
-│   │   └── db/                     ← async queries (Phase 1+)
+│   │   └── db/                     ← Phase 3 queries.py (asyncpg; no other SQL)
 │   ├── config/
 │   │   └── pricing_policy_TD_1Y.json
 │   ├── tests/
 │   │   ├── test_health.py
 │   │   ├── test_policy_json.py
 │   │   ├── test_pricing_calculator.py  ← Phase 2
+│   │   ├── test_mcp_tools.py           ← Phase 3
 │   │   ├── test_compliance.py
 │   │   └── test_agents.py
 │   ├── agent.py                    ← ADK entry (Phase 4)
@@ -64,11 +66,13 @@ deposit-pricing-copilot/
 │   ├── db_teardown.sql
 │   ├── db_teardown.sh
 │   ├── run_api.sh
+│   ├── run_mcp_postgres.sh
+│   ├── run_mcp_filesystem.sh
 │   └── phase1_smoke.sh
-├── docker-compose.yml
+├── docker-compose.yml              ← Postgres; Phase 3A adds LiteLLM service (optional profile)
 ├── README.md
 ├── STATUS.md
-└── .env.example
+└── .env.example                    ← LITELLM_* + LLM model id (see Phase 3A)
 ```
 
 ---
@@ -113,39 +117,58 @@ Deliverable: `pytest tests/test_pricing_calculator.py` → all green ✓
 
 ---
 
-### Phase 3 — MCP Servers (Week 2)
+### Phase 3 — MCP Servers (Week 2) ✅ **COMPLETE** (2026-03-24)
 **Goal:** Two working MCP servers — PostgreSQL and filesystem.
 
 Tasks:
-- [ ] PostgreSQL MCP: `get_customer_signals(customer_id)` tool
-- [ ] PostgreSQL MCP: `log_pricing_decision(...)` tool
-- [ ] Filesystem MCP: `get_pricing_policy(product, tenor)` tool
-- [ ] Test both MCP servers standalone
+- [x] PostgreSQL MCP: `get_customer_signals(customer_id)` tool
+- [x] PostgreSQL MCP: `log_pricing_decision(...)` tool
+- [x] Filesystem MCP: `get_pricing_policy(product, tenor)` tool
+- [x] Test both MCP servers standalone (`tests/test_mcp_tools.py`, `scripts/run_mcp_*.sh`)
 
-Deliverable: MCP tools callable independently, returning correct data
+Deliverable: MCP tools callable independently, returning correct data ✓
+
+---
+
+### Phase 3A — LiteLLM gateway (Week 2)
+**Goal:** LiteLLM running locally (or in Compose), Google key held by the proxy only, backend verified against it before any ADK LLM work.
+
+**Manual setup guide:** [`docs/litellm_setup.md`](litellm_setup.md) · **Smoke test:** `scripts/litellm_smoke.sh` (after `.env` is filled).
+
+**Integration rule (Phase 4+):** All **LLM** traffic (orchestrator / explainability) goes **through LiteLLM**. Deterministic pricing and MCP stay unchanged.
+
+Tasks:
+- [ ] Run LiteLLM (Docker Compose service or documented `litellm` CLI) with config that registers **Gemini via Google AI Studio** (key only in LiteLLM env / config file — not committed)
+- [ ] Add repo **`.env.example`** entries: `LITELLM_BASE_URL`, `LITELLM_API_KEY` (proxy master or virtual key per LiteLLM docs), `LLM_MODEL` (LiteLLM route name, e.g. `gemini/gemini-2.0-flash`) — align `backend/app/core/settings.py` when implementing
+- [ ] Smoke test: HTTP call to LiteLLM OpenAI-compatible **`/v1/chat/completions`** (or equivalent) with the chosen model → successful response (script under `scripts/` or pytest marked optional)
+- [ ] Document in **README** (or `docs/`): start order Postgres → LiteLLM → backend; how to swap `LLM_MODEL` without touching the Google key in the app
+
+Deliverable: With LiteLLM up, smoke test passes; team can change model via LiteLLM + `LLM_MODEL` only
 
 ---
 
 ### Phase 4 — Agent Orchestration (Week 2–3)
-**Goal:** Full agent chain working end-to-end via API.
+**Goal:** Full agent chain end-to-end via API; **LLM calls use LiteLLM** (OpenAI-compatible), not direct Google key from the backend.
 
 Tasks:
+- [ ] Read `docs/session_context_architecture.md` before agent code (PricingContext, session rules)
 - [ ] Orchestrator Agent — routes request, coordinates flow, handles errors
-- [ ] Customer Insight Agent — calls PostgreSQL MCP, validates freshness
-- [ ] Policy Agent — calls filesystem MCP
-- [ ] Pricing Decision Agent — calls Pricing Calculator Tool, applies defaults
-- [ ] Compliance Agent — applies caps (always runs)
-- [ ] Explainability Agent — generates explanation + NBA
-- [ ] Wire all agents in orchestrator
-- [ ] FastAPI endpoint: `POST /api/v1/pricing/recommend`
+- [ ] Customer Insight Agent — calls PostgreSQL MCP, validates freshness (no LLM)
+- [ ] Policy Agent — calls filesystem MCP (no LLM)
+- [ ] Pricing Decision Agent — calls Pricing Calculator Tool, applies defaults (no LLM)
+- [ ] Compliance Agent — applies caps (always runs; no LLM)
+- [ ] Explainability Agent — **LLM via LiteLLM**: ADK `LiteLlm` (or project-approved client) with `base_url`/`api_key` from settings → Gemini (or other) as configured on LiteLLM; generates explanation + NBA
+- [ ] Wire all agents in orchestrator; **root agent model** reads from settings (`LLM_MODEL` + LiteLLM URL/key) — never hardcode
+- [ ] `adk web` / integration smoke: **LiteLLM must be running**; C001–C005 return correct tier + explanation
+- [ ] FastAPI: `POST /api/v1/pricing/recommend` (wraps ADK runner)
 - [ ] Return structured PricingResponse including trace
 
-Deliverable: `curl POST /api/v1/pricing/recommend` → full JSON response with trace
+Deliverable: `curl POST /api/v1/pricing/recommend` → full JSON with trace, with LiteLLM in the loop for LLM steps
 
 ---
 
 ### Phase 5 — Frontend (Week 3)
-**Goal:** Working UI with input, output, and trace panels.
+**Goal:** Working UI with input, output, and trace panels. (Browser talks to **FastAPI only**; LLM still server-side via LiteLLM.)
 
 Tasks:
 - [ ] React + Vite + shadcn/ui setup
@@ -165,7 +188,7 @@ Deliverable: UI end-to-end demo with trace visible
 Tasks:
 - [ ] Audit log verified (pricing_audit table populated)
 - [ ] All edge cases handled (INSUFFICIENT_HISTORY, STALE_DATA, etc.)
-- [ ] README with setup instructions
+- [ ] README with setup instructions (**include LiteLLM**: compose profile or runbook, env vars, model swap)
 - [ ] Architecture diagram
 - [ ] LinkedIn / GitBook content notes
 
@@ -232,7 +255,8 @@ Tasks:
 5. **Every pricing decision is logged** — pricing_audit is immutable append-only
 6. **No raw SQL exposed** — all DB access via MCP tools or query functions
 7. **Reason codes always present** — even for zero-spread results
-8. **Guardrails are not optional at production** — system prompt instructions are not enforcement; see `docs/guardrails_edictum.md`
+8. **LLM traffic uses LiteLLM** (Phase 4+) — centralize provider keys on the proxy; app uses `LITELLM_BASE_URL` + proxy key + `LLM_MODEL` (see Phase 3A)
+9. **Guardrails are not optional at production** — system prompt instructions are not enforcement; see `docs/guardrails_edictum.md`
 
 ---
 

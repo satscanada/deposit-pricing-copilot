@@ -10,19 +10,20 @@ alwaysApply: false
 This project uses Google ADK (`adk run` / `adk web`) as the agent runner.
 Do NOT use freeform async agent classes. All agents must follow the ADK pattern.
 
-## Model
-Always read the model from environment — never hardcode:
+## Model (via LiteLLM)
+All agent LLM traffic goes through **LiteLLM** (OpenAI-compatible). Read **`LLM_MODEL`** and LiteLLM connection settings from environment / `settings` — never hardcode:
 
 ```python
 import os
 from google.adk.agents import Agent
 from google.adk.models.lite_llm import LiteLlm
 
-model = LiteLlm(model=os.environ["GEMINI_MODEL"])
+# Point LiteLlm at LITELLM_BASE_URL + LITELLM_API_KEY per ADK + LiteLLM docs (Phase 3A).
+model = LiteLlm(model=os.environ["LLM_MODEL"])
 ```
 
-`GEMINI_MODEL` is set in `.env` — value TBD (gemini-2.0-flash or gemini-2.5-pro).
-If the env var is missing, raise a clear startup error — do not fall back silently.
+`LLM_MODEL` is a LiteLLM route id (e.g. `gemini/gemini-2.0-flash`). Google AI Studio key lives on **LiteLLM**, not in the app `.env`.
+If required env vars are missing, raise a clear startup error — do not fall back silently.
 
 ## Agent Entry Point
 `adk run` and `adk web` require a `root_agent` exported from `backend/agent.py`:
@@ -103,7 +104,7 @@ The orchestrator instruction must explicitly say "always invoke compliance."
 Do not make it conditional on tier or spread value.
 
 ## LLM-Only Agents
-Only these agents use the LLM (Gemini):
+Only these agents use the LLM (routed via LiteLLM → Gemini or other provider):
 - `pricing_orchestrator` — routing and coordination
 - `explainability` — generating explanation and NBA text
 
@@ -111,7 +112,7 @@ All other agents use LLM for tool invocation only — they do not generate free-
 The pricing calculation itself happens in deterministic tools, not in any agent prompt.
 
 ## adk web (Development UI)
-Before building the React frontend (Phase 5), use `adk web` for end-to-end testing:
+Before building the React frontend (Phase 5), use `adk web` for end-to-end testing (**start LiteLLM first**):
 
 ```bash
 cd backend
@@ -122,7 +123,7 @@ This gives a built-in chat interface connected to `root_agent`.
 Test all 5 customer personas (C001–C005) here before touching frontend code.
 
 ## Never Do This
-- Never hardcode the model name — always use `os.environ["GEMINI_MODEL"]`
+- Never hardcode the model name — always use `os.environ["LLM_MODEL"]` (and LiteLLM URL/key from settings)
 - Never call sub-agents directly from code — compose via `sub_agents=[...]`
 - Never put pricing math in agent instructions or tool docstrings
 - Never skip compliance by making it a conditional sub-agent

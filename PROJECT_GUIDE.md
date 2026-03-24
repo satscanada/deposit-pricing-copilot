@@ -278,9 +278,9 @@ models not raw dicts, Compliance Agent is never conditional.
 point, model env var, `adk web` usage.
 **Trigger:** Activates automatically when editing `backend/app/agents/`
 or `backend/agent.py`.
-**Key rules:** Model always read from `GEMINI_MODEL` env var (never
-hardcoded), sub-agents composed via `sub_agents=[...]` (never called
-directly), tool docstrings must be accurate (ADK feeds them to Gemini).
+**Key rules:** Model read from `LLM_MODEL` + LiteLLM URL/key (never hardcoded);
+sub-agents composed via `sub_agents=[...]` (never called directly); tool
+docstrings must be accurate (ADK feeds them to the model).
 
 ---
 
@@ -413,8 +413,8 @@ suggests something that violates these, stop and correct it.
 | All signals have defaults — never error on missing data | Stale/new accounts must still return a response |
 | Every decision logged to `pricing_audit` (append-only) | Audit trail required in banking |
 | No raw SQL outside `queries.py` | Single place to audit all DB access |
-| Never send raw DB records to Gemini | Keeps token cost low, model quality high |
-| `GEMINI_MODEL` always from env var — never hardcoded | Model swap without code change |
+| Never send raw DB records to the LLM | Keeps token cost low, model quality high |
+| `LLM_MODEL` + LiteLLM from env/settings — never hardcoded | Model swap via proxy / env without code change |
 | `InMemorySessionService` for MVP — no Redis | No over-engineering for a learning project |
 | Guardrails (Edictum) are post-MVP but pre-production | Safety contracts, not optional at demo stage |
 
@@ -426,6 +426,7 @@ suggests something that violates these, stop and correct it.
 |---|---|---|
 | 1.0 | Initial creation covering all 13 files | [today] |
 | 1.1 | Phase 1 complete: README, STATUS in repo, scripts tree, reading order + Cursor prompt tweaks | 2026-03-24 |
+| 1.2 | Plan + docs: Phase 3A LiteLLM, Phase 4+ LLM via proxy; `.env.example` / ADK rules / README aligned | 2026-03-24 |
 
 ---
 

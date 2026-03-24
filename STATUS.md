@@ -6,13 +6,13 @@
 > composer prompt is marked current — see **## After each phase ends** in `CURSOR_START.md`.
 
 ## Current Phase
-Phase 3 — MCP Servers
+Phase 3A — LiteLLM gateway
 
 ## Active Task
-🔄 Task 3.1 — postgres_mcp.py: get_customer_signals(customer_id)
+🔄 Task 3A.1 — LiteLLM running (Compose or CLI); Google key on LiteLLM only
 
 ## Last Updated
-2026-03-24 [TOOL USED: Cursor]
+2026-03-24 [TOOL USED: Cursor] — Phase 3 MCP complete
 
 ---
 
@@ -39,27 +39,36 @@ Phase 3 — MCP Servers
 - [x] 2.7 — Unit tests: stale signals, missing signals, INSUFFICIENT_HISTORY ✅ 2026-03-24
 - [x] 2.8 — pytest all green ✓ ✅ 2026-03-24
 
-## Phase 3 — MCP Servers
+## Phase 3 — MCP Servers ✅ COMPLETE (2026-03-24)
 
-- [ ] 3.1 — postgres_mcp.py: get_customer_signals(customer_id)
-- [ ] 3.2 — postgres_mcp.py: log_pricing_decision(audit_record)
-- [ ] 3.3 — filesystem_mcp.py: get_pricing_policy(product, tenor_months)
-- [ ] 3.4 — Standalone test: call each MCP tool, verify correct data returned
+- [x] 3.1 — postgres_mcp.py: get_customer_signals(customer_id) ✅ 2026-03-24
+- [x] 3.2 — postgres_mcp.py: log_pricing_decision(audit_record) ✅ 2026-03-24
+- [x] 3.3 — filesystem_mcp.py: get_pricing_policy(product, tenor_months) ✅ 2026-03-24
+- [x] 3.4 — tests/test_mcp_tools.py + scripts/run_mcp_postgres.sh, run_mcp_filesystem.sh ✅ 2026-03-24
 
-## Phase 4 — Agent Orchestration
+## Phase 3A — LiteLLM gateway
+
+- [ ] 3A.1 — LiteLLM running (Compose or CLI); Google AI Studio key only on LiteLLM config
+- [ ] 3A.2 — `.env.example` + settings: `LITELLM_BASE_URL`, `LITELLM_API_KEY`, `LLM_MODEL`
+- [ ] 3A.3 — Smoke test: OpenAI-compatible call through LiteLLM → Gemini (script or optional pytest)
+- [ ] 3A.4 — README/docs: start order, how to swap `LLM_MODEL` without app Google key
+
+## Phase 4 — Agent Orchestration (LLM via LiteLLM)
 
 - [ ] 4.0 — Read docs/session_context_architecture.md (pre-req before any agent code)
 - [ ] 4.1 — customer_insight_agent (ADK Agent, get_customer_signals tool, freshness check)
 - [ ] 4.2 — policy_agent (ADK Agent, get_pricing_policy tool)
 - [ ] 4.3 — pricing_decision_agent (ADK Agent, pricing_calculator tool, applies defaults)
 - [ ] 4.4 — compliance_agent (ADK Agent, apply_caps tool — always runs)
-- [ ] 4.5 — explainability_agent (ADK Agent, Gemini LLM — explanation + NBA)
-- [ ] 4.6 — root_agent in backend/agent.py (orchestrator, sub_agents wired, GEMINI_MODEL set)
-- [ ] 4.7 — adk web smoke test: C001–C005 all return correct tier + explanation
+- [ ] 4.5 — explainability_agent (ADK Agent, LLM **via LiteLLM** — explanation + NBA)
+- [ ] 4.6 — root_agent in backend/agent.py (orchestrator; `LiteLlm` → `LITELLM_BASE_URL` + `LLM_MODEL`)
+- [ ] 4.7 — adk web smoke (**LiteLLM up**): C001–C005 tier + explanation
 - [ ] 4.8 — FastAPI POST /api/v1/pricing/recommend (wraps ADK runner for React frontend)
 - [ ] 4.9 — End-to-end test: curl C004 → PLATINUM tier response with trace ✓
 
 ## Phase 5 — Frontend
+
+> API-only to browser; LLM remains backend → LiteLLM (same as Phase 4).
 
 - [ ] 5.1 — React + Vite + shadcn/ui scaffold
 - [ ] 5.2 — PricingInput component
@@ -72,7 +81,7 @@ Phase 3 — MCP Servers
 
 - [ ] 6.1 — Edge case audit (all reason codes exercised)
 - [ ] 6.2 — pricing_audit table verified populated
-- [ ] 6.3 — README with setup instructions
+- [ ] 6.3 — README with setup instructions (include LiteLLM runbook + env)
 - [ ] 6.4 — Architecture diagram
 
 ## Phase 7 — Guardrails / Edictum (Post-MVP)
@@ -104,7 +113,8 @@ Phase 3 — MCP Servers
 | 1.7 | 2026-03-24 11:38 MDT | Cursor | `app/models/` — Customer, CustomerSignals, PricingPolicy (+ScoreTier, Caps), PricingRequest/Response |
 | 1.8 | 2026-03-24 11:38 MDT | Cursor | `app/main.py` FastAPI + `/health`; settings env aliases; `pytest` `pythonpath` |
 | 1.9 | 2026-03-24 11:38 MDT | Cursor | `scripts/run_api.sh` + `phase1_smoke.sh`; tests `test_health`, `test_policy_json`; CLAUDE run cmds use `--env-file` |
-| Phase 2 | 2026-03-24 | Cursor | `app/tools/pricing_calculator.py` + `tests/test_pricing_calculator.py`; `CustomerSignals.avg_monthly_balance` optional for BALANCE_UNAVAILABLE |
+| Phase 2 | 2026-03-24 | Cursor | `app/tools/pricing_calculator.py` + `tests/test_pricing_calculator.py`; optional balance for BALANCE_UNAVAILABLE |
+| Phase 3 | 2026-03-24 | Cursor | `app/db/queries.py`, `app/mcp/postgres_mcp.py`, `filesystem_mcp.py`, `mcp` dependency, `test_mcp_tools.py`, run scripts |
 
 ---
 
@@ -118,7 +128,9 @@ Phase 3 — MCP Servers
 | Weighted score model (not additive) | Gaming risk with pure additive | [from spec] |
 | PostgreSQL not CockroachDB | Simpler dev, pgvector-ready | [from spec] |
 | Compliance Agent always mandatory | Regulatory discipline | [from spec] |
-| Google ADK + [GEMINI_MODEL] not Anthropic SDK | Aligns with Google AI Studio key and ADK learning goal | [updated] |
+| Google ADK + LiteLLM + `LLM_MODEL` (Gemini via proxy) | ADK learning goal; Google key on LiteLLM only | 2026-03-24 |
 | Docker Postgres published on host port **5433** | Avoids clash when local Postgres already uses **5432** | 2026-03-24 |
 | `uv run --env-file ../.env` + `scripts/run_api.sh` | Loads repo `.env` (Google keys, DB URL) for seed/API; Pydantic also reads same files | 2026-03-24 |
 | `avg_monthly_balance: Decimal \| None` | Distinguish “not calculated” (→ BALANCE_UNAVAILABLE) from true zero balance | 2026-03-24 |
+| **LiteLLM** for all LLM calls (Phase 3A–4+) | Google key on proxy only; swap models via `LLM_MODEL` + LiteLLM config | 2026-03-24 |
+| MCP `log_pricing_decision(record: dict)` | One JSON object matches MCP tool schema; parsed in `parse_audit_tool_args` | 2026-03-24 |

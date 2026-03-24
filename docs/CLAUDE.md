@@ -56,7 +56,16 @@ backend/tests/                          ← pytest tests
 cd backend
 uv run pytest tests/ -v
 uv run pytest tests/test_pricing_calculator.py -v  # just calculator
+uv run pytest tests/test_mcp_tools.py -v          # MCP queries + policy (Postgres tests need Docker on 5433)
 ```
+
+### Run MCP servers (stdio)
+From repo root (loads `.env`):
+```bash
+./scripts/run_mcp_postgres.sh
+./scripts/run_mcp_filesystem.sh
+```
+Use an MCP client (e.g. MCP Inspector) to attach to stdio.
 
 ### Seed the database
 ```bash
@@ -88,9 +97,10 @@ uv run python scripts/seed_db.py
 
 ```
 DATABASE_URL=postgresql://pricing_user:pricing_pass@localhost:5433/pricing_copilot
-GOOGLE_API_KEY=AIza...                  # Google AI Studio API key
-GOOGLE_GENAI_USE_VERTEXAI=false         # false = AI Studio, true = Vertex AI
-GEMINI_MODEL=                           # Set before Phase 4 — e.g. gemini-2.0-flash or gemini-2.5-pro
+# Phase 4+ LLM: all agent LLM calls go through LiteLLM (Phase 3A). Google AI Studio key lives on LiteLLM only.
+LITELLM_BASE_URL=http://localhost:4000/v1   # LiteLLM OpenAI-compatible base (example)
+LITELLM_API_KEY=sk-...                      # LiteLLM proxy key (master or virtual per LiteLLM docs)
+LLM_MODEL=gemini/gemini-2.0-flash           # LiteLLM model id; change here or on proxy to swap models
 PRICING_POLICY_DIR=./config
 ```
 

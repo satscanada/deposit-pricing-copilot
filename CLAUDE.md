@@ -44,9 +44,9 @@ Final Rate = Base Rate + Personalized Spread
 | Language | Python 3.12+ |
 | API | FastAPI + Pydantic v2 |
 | Database | PostgreSQL 16 |
-| LLM | [GEMINI_MODEL] via Google AI Studio API key — set in .env before Phase 4 |
+| LLM | **[LiteLLM](https://github.com/BerriAI/litellm)** proxy — Google AI Studio key **on LiteLLM only**; app uses `LITELLM_BASE_URL`, `LITELLM_API_KEY`, `LLM_MODEL` (see **docs/DEVELOPMENT_PLAN.md** Phase 3A) |
 | Agent Framework | Google ADK (adk run / adk web) |
-| LLM SDK | google-genai Python SDK |
+| LLM client | ADK **`LiteLlm`** targeting LiteLLM OpenAI-compatible API (not direct `google-genai` for agent LLM calls) |
 | MCP | Custom servers: postgres_mcp, filesystem_mcp |
 | Frontend | React + Vite + shadcn/ui |
 | Package manager | uv |
@@ -107,11 +107,14 @@ They must follow the ADK `Agent` base class pattern:
 
 ```python
 from google.adk.agents import Agent
-from google.adk.models.lite_llm import LiteLlm  # or direct Gemini
+from google.adk.models.lite_llm import LiteLlm
 
 root_agent = Agent(
     name="orchestrator",
-    model=LiteLlm(model=os.getenv("GEMINI_MODEL")),  # read from env
+    model=LiteLlm(
+        model=os.getenv("LLM_MODEL"),  # LiteLLM route id, e.g. gemini/gemini-2.0-flash
+        # base_url / api_key: from env per ADK LiteLlm docs — point at LiteLLM, not Google directly
+    ),
     description="Routes pricing requests and coordinates agent flow.",
     instruction="...",
     tools=[...],
@@ -124,13 +127,9 @@ root_agent = Agent(
 - Sub-agents are composed via `sub_agents=[...]` on the parent, not called directly
 - Tools are plain Python functions decorated with `@tool` or passed as callables
 - `adk web` gives a built-in chat UI — use this before building the custom React frontend
-- Model is read from `GEMINI_MODEL` env var — never hardcoded
+- **LiteLLM must be running** for LLM steps; `LLM_MODEL` + LiteLLM URL/key from settings — never hardcode
 
-**Decide the model before Phase 4.** Candidates:
-- `gemini-2.0-flash` — fast, low cost, good for learning
-- `gemini-2.5-pro` — most capable, higher cost
-
-Update `GEMINI_MODEL` in `.env` and the Decisions Log in `STATUS.md` when chosen.
+**Model choice:** set on LiteLLM and/or `LLM_MODEL` (e.g. `gemini/gemini-2.0-flash` vs `gemini/gemini-2.5-pro`). Update **Decisions Log** in `STATUS.md` when you standardize.
 
 
 
@@ -215,7 +214,7 @@ docker compose exec -T postgres psql -U pricing_user -d pricing_copilot -v ON_ER
 
 cd backend && uv sync
 
-# Seed / API: pass repo `.env` so DATABASE_URL (use localhost:5433), GOOGLE_API_KEY, GEMINI_MODEL load
+# Seed / API: pass repo `.env` (DATABASE_URL localhost:5433). For Phase 4+ agents: LiteLLM up + LITELLM_* / LLM_MODEL in `.env` (see DEVELOPMENT_PLAN Phase 3A).
 uv run --env-file ../.env python ../scripts/seed_db.py
 uv run --env-file ../.env uvicorn app.main:app --reload
 # Or from repo root: ./scripts/run_api.sh
