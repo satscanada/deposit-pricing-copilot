@@ -9,10 +9,10 @@
 Phase 4 — Agent Orchestration (LLM via LiteLLM)
 
 ## Active Task
-🔄 Task 4.0 — Read docs/session_context_architecture.md (pre-req before any agent code)
+🔄 Task 4.6 — root_agent in backend/agent.py (orchestrator; `LiteLlm` → `LITELLM_*` + `LLM_MODEL`)
 
 ## Last Updated
-2026-03-24 [TOOL USED: Cursor] — Phase 3A complete; `scripts/litellm_smoke.sh` verified HTTP 200; settings aligned with LITELLM_* + LLM_MODEL
+2026-03-24 [TOOL USED: Cursor] — Doc hygiene: `docs/code_flow.md` ongoing maintenance tied to backend/agent changes (STATUS Phase 6 note, general.mdc, DEVELOPMENT_PLAN, CLAUDE) ✓
 
 ---
 
@@ -55,12 +55,12 @@ Phase 4 — Agent Orchestration (LLM via LiteLLM)
 
 ## Phase 4 — Agent Orchestration (LLM via LiteLLM)
 
-- [ ] 4.0 — Read docs/session_context_architecture.md (pre-req before any agent code)
-- [ ] 4.1 — customer_insight_agent (ADK Agent, get_customer_signals tool, freshness check)
-- [ ] 4.2 — policy_agent (ADK Agent, get_pricing_policy tool)
-- [ ] 4.3 — pricing_decision_agent (ADK Agent, pricing_calculator tool, applies defaults)
-- [ ] 4.4 — compliance_agent (ADK Agent, apply_caps tool — always runs)
-- [ ] 4.5 — explainability_agent (ADK Agent, LLM **via LiteLLM** — explanation + NBA)
+- [x] 4.0 — Read docs/session_context_architecture.md (pre-req before any agent code) ✅ 2026-03-24
+- [x] 4.1 — customer_insight_agent (ADK Agent, get_customer_signals tool, freshness check) ✅ 2026-03-24
+- [x] 4.2 — policy_agent (ADK Agent, get_pricing_policy tool) ✅ 2026-03-24
+- [x] 4.3 — pricing_decision_agent (ADK Agent, pricing_calculator tool, applies defaults) ✅ 2026-03-24
+- [x] 4.4 — compliance_agent (ADK Agent, apply_caps tool — always runs) ✅ 2026-03-24
+- [x] 4.5 — explainability_agent (ADK Agent, LLM **via LiteLLM** — explanation + NBA) ✅ 2026-03-24
 - [ ] 4.6 — root_agent in backend/agent.py (orchestrator; `LiteLlm` → `LITELLM_BASE_URL` + `LLM_MODEL`)
 - [ ] 4.7 — adk web smoke (**LiteLLM up**): C001–C005 tier + explanation
 - [ ] 4.8 — FastAPI POST /api/v1/pricing/recommend (wraps ADK runner for React frontend)
@@ -79,23 +79,39 @@ Phase 4 — Agent Orchestration (LLM via LiteLLM)
 
 ## Phase 6 — Polish
 
+> **`docs/code_flow.md` upkeep (ongoing, not a one-off):** Whenever a task changes **agent wiring**, **`PricingContext`**, **pricing HTTP routes**, **calculator I/O boundaries**, **DB/MCP surfaces** used by the pipeline, or **meaningful module layout** under `backend/app/` — update **`docs/code_flow.md`** (tables, repo map, Mermaid) **in the same session / PR** as the code. See `.cursor/rules/general.mdc` and Phase 6 in `docs/DEVELOPMENT_PLAN.md`.
+
 - [ ] 6.1 — Edge case audit (all reason codes exercised)
 - [ ] 6.2 — pricing_audit table verified populated
 - [ ] 6.3 — README with setup instructions (include LiteLLM runbook + env)
-- [ ] 6.4 — Architecture diagram
+- [ ] 6.4 — Architecture diagram (in-repo; Phase 7 can publish richer diagrams on Vercel)
+- [x] 6.5 — `docs/code_flow.md` — developer code flow (module map, `PricingContext` order, Mermaid flow + sequence); **maintain on every relevant backend change** (see note above) ✅ 2026-03-24
 
-## Phase 7 — Guardrails / Edictum (Post-MVP)
+## Phase 7 — Project presentation site (Vercel)
+
+> Standalone explainer in `presentation/` (React + Vite + Tailwind). **Not** the Phase 5 product UI.
+> Spec: `docs/presentation_site.md` · Task detail: `docs/DEVELOPMENT_PLAN.md` Phase 7.
+
+- [ ] 7.1 — Scaffold `presentation/` (React, Vite, TypeScript, Tailwind)
+- [ ] 7.2 — Objectives, learning outcomes, formula + deterministic vs LLM boundaries
+- [ ] 7.3 — Code flow: repo map, agents / tools / MCP / FastAPI / ADK
+- [ ] 7.4 — Mermaid: flowchart + sequence (pricing pipeline)
+- [ ] 7.5 — Extra artifacts: stack table, session/context summary, LiteLLM path; links to key docs
+- [ ] 7.6 — Vercel deploy docs (`presentation/README.md`, root dir + build)
+- [ ] 7.7 — Smoke: production build, diagrams render, live URL ✓
+
+## Phase 8 — Guardrails / Edictum (Post-MVP)
 
 > Add before any demo with real or realistic customer data.
 > Contracts pre-defined in docs/guardrails_edictum.md — do not redesign, just implement.
 
-- [ ] 7.1 — pip install edictum + contracts/pricing_agent.yaml
-- [ ] 7.2 — Contract 1: customer data scope
-- [ ] 7.3 — Contract 2: audit log integrity
-- [ ] 7.4 — Contract 3: session call cap
-- [ ] 7.5 — Contract 4: policy file read-only
-- [ ] 7.6 — Observe mode: review CALL_WOULD_DENY logs
-- [ ] 7.7 — Enforce mode: all 5 personas price correctly ✓
+- [ ] 8.1 — pip install edictum + contracts/pricing_agent.yaml
+- [ ] 8.2 — Contract 1: customer data scope
+- [ ] 8.3 — Contract 2: audit log integrity
+- [ ] 8.4 — Contract 3: session call cap
+- [ ] 8.5 — Contract 4: policy file read-only
+- [ ] 8.6 — Observe mode: review CALL_WOULD_DENY logs
+- [ ] 8.7 — Enforce mode: all 5 personas price correctly ✓
 
 ---
 
@@ -116,6 +132,12 @@ Phase 4 — Agent Orchestration (LLM via LiteLLM)
 | Phase 2 | 2026-03-24 | Cursor | `app/tools/pricing_calculator.py` + `tests/test_pricing_calculator.py`; optional balance for BALANCE_UNAVAILABLE |
 | Phase 3 | 2026-03-24 | Cursor | `app/db/queries.py`, `app/mcp/postgres_mcp.py`, `filesystem_mcp.py`, `mcp` dependency, `test_mcp_tools.py`, run scripts |
 | Phase 3A | 2026-03-24 | Cursor | LiteLLM smoke ✓; `settings.py` loads `LITELLM_BASE_URL`, `LITELLM_API_KEY`, `LLM_MODEL`; docs/README per plan |
+| 4.1 | 2026-03-24 | Cursor | `PricingContext`, `CustomerInsightAgent` (ADK `BaseAgent`), `get_customer_signals` + `FunctionTool`, `app/db/pool.py`, `tests/test_customer_insight.py` |
+| 4.2 | 2026-03-24 | Cursor | `PolicyAgent`, `get_pricing_policy` + `FunctionTool`, `policy_agent_logic.py`, `policy_error_code` on context, `tests/test_policy_agent.py` |
+| 4.3 | 2026-03-24 | Cursor | `PreCompliancePricing`, `compute_pre_compliance_pricing`, `PricingDecisionAgent`, `calculate_pricing` tool, `decision_error_code`, `tests/test_pricing_decision_agent.py` |
+| 4.4 | 2026-03-24 | Cursor | `ComplianceAgent`, `apply_spread_caps` + `FunctionTool`, `run_compliance`, `compliance_error_code`, `tests/test_compliance_agent.py` |
+| 4.5 | 2026-03-24 | Cursor | `ExplainabilityAgent`, `generate_explanation` tool, `litellm` + `acompletion`, `explainability_summary`, `explainability_error_code`, `tests/test_explainability_agent.py` |
+| 6.5 | 2026-03-24 | Cursor | `docs/code_flow.md` — backend map, `PricingContext` write order, Mermaid flowchart + sequence (target E2E), test tracing notes |
 
 ---
 
@@ -134,4 +156,7 @@ Phase 4 — Agent Orchestration (LLM via LiteLLM)
 | `uv run --env-file ../.env` + `scripts/run_api.sh` | Loads repo `.env` (Google keys, DB URL) for seed/API; Pydantic also reads same files | 2026-03-24 |
 | `avg_monthly_balance: Decimal \| None` | Distinguish “not calculated” (→ BALANCE_UNAVAILABLE) from true zero balance | 2026-03-24 |
 | **LiteLLM** for all LLM calls (Phase 3A–4+) | Google key on proxy only; swap models via `LLM_MODEL` + LiteLLM config | 2026-03-24 |
+| **`litellm` PyPI package** in backend | ADK `LiteLlm` + explainability `acompletion` require `litellm` import | 2026-03-24 |
 | MCP `log_pricing_decision(record: dict)` | One JSON object matches MCP tool schema; parsed in `parse_audit_tool_args` | 2026-03-24 |
+| Phases 7 / 8 split | Phase 7 = `presentation/` Vite site on Vercel; Phase 8 = Edictum (was old Phase 7) | 2026-03-24 |
+| `docs/code_flow.md` maintenance | Same PR/session as code when agent/API/context/calculator/DB pipeline shape changes | 2026-03-24 |

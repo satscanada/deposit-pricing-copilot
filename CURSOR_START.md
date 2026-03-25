@@ -20,6 +20,8 @@ When every task in a phase is ✅ in `STATUS.md`:
 
 Phases **1–3** and **3A** are complete (foundation, calculator, **MCP**, **LiteLLM** + smoke). Next: **Phase 4** (ADK agents, `LiteLlm` → LiteLLM, orchestrator). See **STATUS.md**, **docs/DEVELOPMENT_PLAN.md**. **Before agent code:** read **`docs/session_context_architecture.md`**.
 
+**Later phases (roadmap):** **5** = product UI (`frontend/`). **6** = polish. **7** = **presentation** site — React/Vite/Tailwind in `presentation/`, Mermaid diagrams, **Vercel** deploy (`docs/presentation_site.md`). **8** = **Edictum** guardrails (was previously numbered Phase 7).
+
 ---
 
 ## PASTE THIS — PHASE 4 (current)
@@ -72,14 +74,14 @@ Live **STATUS.md** in the repo is authoritative. For a reset, align with this sh
 Phase 4 — Agent Orchestration (LLM via LiteLLM)
 
 ## Active Task
-🔄 Task 4.0 — Read docs/session_context_architecture.md (pre-req before any agent code)
+🔄 Task 4.6 — root_agent in backend/agent.py (orchestrator; LiteLlm → LITELLM_* + LLM_MODEL)
 
 ## Last Updated
 [DATE] [TOOL]
 
 ---
 
-(Full phase checklists: copy from docs/DEVELOPMENT_PLAN.md or keep in sync with the live STATUS.md in this repo.)
+(Full phase checklists: Phases 1–8 in live **STATUS.md** — includes Phase 7 presentation / Vercel and Phase 8 Edictum.)
 ```
 
 ---

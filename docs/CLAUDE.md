@@ -19,7 +19,10 @@ Agents orchestrate. Tools calculate. Compliance always runs.
 ```
 docs/CLAUDE.md                          ← Full context (read this too)
 docs/use_case_a_v2.md                   ← Spec and requirements
-docs/DEVELOPMENT_PLAN.md                ← Phase plan and task list
+docs/DEVELOPMENT_PLAN.md                ← Phase plan and task list (through Phase 8)
+docs/code_flow.md                       ← Code execution map + Mermaid (onboarding)
+docs/presentation_site.md               ← Phase 7 — Vite/Tailwind explainer for Vercel
+presentation/                           ← Phase 7 app (scaffold when starting 7.1)
 backend/app/tools/pricing_calculator.py ← Deterministic tool (no LLM)
 backend/app/agents/                     ← All agents
 backend/app/mcp/                        ← MCP servers

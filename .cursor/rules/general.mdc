@@ -33,6 +33,9 @@ MCP tools, and deterministic pricing in banking. Read `docs/CLAUDE.md` before ma
 - All public functions need docstrings
 - Complex pricing logic needs inline comments referencing the spec
 
+## Documentation — `docs/code_flow.md`
+- If the task changes **pricing pipeline code** (agents under `backend/app/agents/`, `backend/agent.py`, `PricingContext`, pricing API routes in `app/main.py`, `pricing_calculator.py` boundaries, or `queries.py` / in-path MCP behavior), update **`docs/code_flow.md`** in the **same task** (tables, repo map, Mermaid). See the file’s **“When to update”** section for the trigger list.
+
 ## Cursor session hygiene
 - End of **every** task: update `STATUS.md` (✅ + timestamp, next 🔄).
 - End of **last task in a phase** (all phase checkboxes ✅): also update **`CURSOR_START.md`**

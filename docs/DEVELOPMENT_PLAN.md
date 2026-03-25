@@ -58,7 +58,8 @@ deposit-pricing-copilot/
 │   │   └── test_agents.py
 │   ├── agent.py                    ← ADK entry (Phase 4)
 │   └── pyproject.toml
-├── frontend/                       ← Phase 5 (scaffold not started)
+├── frontend/                       ← Phase 5 product UI (scaffold not started)
+├── presentation/                   ← Phase 7 — Vite + React + Tailwind explainer (Vercel)
 ├── scripts/
 │   ├── migrations/
 │   │   └── 001_initial_schema.sql
@@ -185,12 +186,55 @@ Deliverable: UI end-to-end demo with trace visible
 ### Phase 6 — Polish and Learning Review (Week 4)
 **Goal:** Clean code, documented learnings, demo-ready.
 
+**Ongoing documentation:** Task **6.5** created [`docs/code_flow.md`](code_flow.md). That file is **living documentation**: any future change that alters how code executes the pricing pipeline (agents, `root_agent`, FastAPI pricing routes, `PricingContext` fields, calculator boundaries, `queries.py` / MCP usage in-path) must include an update to `docs/code_flow.md` (prose + Mermaid) in the **same change** as the code. Treat omissions as incomplete tasks.
+
 Tasks:
 - [ ] Audit log verified (pricing_audit table populated)
 - [ ] All edge cases handled (INSUFFICIENT_HISTORY, STALE_DATA, etc.)
 - [ ] README with setup instructions (**include LiteLLM**: compose profile or runbook, env vars, model swap)
-- [ ] Architecture diagram
-- [ ] LinkedIn / GitBook content notes
+- [ ] Architecture diagram (in-repo; Phase 7 can surface a richer version on Vercel)
+- [x] **`docs/code_flow.md`** — developer walkthrough: repo map, `PricingContext` field ownership, Mermaid package flow + sequence (pricing path); **update this file whenever the pipeline code changes** (same PR/session) ✅ 2026-03-24
+- [ ] LinkedIn / GitBook content notes (optional; Phase 7 site is the primary shareable deck)
+
+Deliverable: Repo is demo-ready; diagram, code-flow doc, and runbook accurate ✓
+
+---
+
+### Phase 7 — Project presentation site (Vercel)
+**Goal:** Standalone **React + Vite + Tailwind** app in `presentation/` that documents objectives, code flow, stack, and **Mermaid** (flow + sequence + any useful extras) for deployment on **Vercel**. Static explainer only — **not** the Phase 5 product frontend.
+
+**Spec pointer:** [`docs/presentation_site.md`](presentation_site.md)
+
+Tasks:
+- [ ] 7.1 — Scaffold `presentation/` (React, Vite, TypeScript, Tailwind)
+- [ ] 7.2 — Content: objectives, learning outcomes, core formula (base + spread), LLM vs deterministic boundaries
+- [ ] 7.3 — Code flow: reuse or link **`docs/code_flow.md`**; add any stakeholder-friendly copy; repo map, agents / tools / MCP / FastAPI / ADK entry (`backend/agent.py`)
+- [ ] 7.4 — Mermaid: architecture or context flowchart + sequence diagram (pricing request through pipeline)
+- [ ] 7.5 — Extra artifacts: stack table, session/context summary, LiteLLM proxy path; links to key `docs/*.md`
+- [ ] 7.6 — Vercel: document root `presentation`, build/output; add `presentation/README.md` with deploy steps
+- [ ] 7.7 — Smoke: production build, diagrams render, deployed URL loads ✓
+
+Deliverable: Shareable Vercel URL with accurate project story and diagrams ✓
+
+---
+
+### Phase 8 — Guardrails with Edictum (Post-MVP)
+**Goal:** Enforce deterministic tool-call contracts outside the model.
+
+> Full implementation is out of MVP scope.
+> Four contracts are pre-defined in `docs/guardrails_edictum.md`.
+> Add this phase before any demo with real or realistic customer data.
+
+Tasks:
+- [ ] 8.1 — `pip install edictum`, create `contracts/pricing_agent.yaml`
+- [ ] 8.2 — Contract 1: customer data scope (agent fetches only requested customer)
+- [ ] 8.3 — Contract 2: audit log integrity (final_rate cannot be modified before logging)
+- [ ] 8.4 — Contract 3: session call cap (runaway loop protection, max 20 calls)
+- [ ] 8.5 — Contract 4: policy file read-only (filesystem MCP cannot write)
+- [ ] 8.6 — Run in **observe mode** first — review `CALL_WOULD_DENY` logs before enforcing
+- [ ] 8.7 — Switch to **enforce mode** — verify all 5 personas still price correctly
+
+Deliverable: Edictum contracts enforced (or observed) without breaking seeded personas ✓
 
 ---
 
@@ -256,20 +300,6 @@ Tasks:
 6. **No raw SQL exposed** — all DB access via MCP tools or query functions
 7. **Reason codes always present** — even for zero-spread results
 8. **LLM traffic uses LiteLLM** (Phase 4+) — centralize provider keys on the proxy; app uses `LITELLM_BASE_URL` + proxy key + `LLM_MODEL` (see Phase 3A)
-9. **Guardrails are not optional at production** — system prompt instructions are not enforcement; see `docs/guardrails_edictum.md`
-
----
-
-## Phase 7 — Guardrails with Edictum (Post-MVP)
-
-> Full implementation is out of MVP scope.
-> Four contracts are pre-defined in `docs/guardrails_edictum.md`.
-> Add this phase before any demo with real or realistic customer data.
-
-- [ ] 7.1 — `pip install edictum`, create `contracts/pricing_agent.yaml`
-- [ ] 7.2 — Contract 1: customer data scope (agent fetches only requested customer)
-- [ ] 7.3 — Contract 2: audit log integrity (final_rate cannot be modified before logging)
-- [ ] 7.4 — Contract 3: session call cap (runaway loop protection, max 20 calls)
-- [ ] 7.5 — Contract 4: policy file read-only (filesystem MCP cannot write)
-- [ ] 7.6 — Run in **observe mode** first — review `CALL_WOULD_DENY` logs before enforcing
-- [ ] 7.7 — Switch to **enforce mode** — verify all 5 personas still price correctly
+9. **Guardrails are not optional at production** — system prompt instructions are not enforcement; see `docs/guardrails_edictum.md` (**Phase 8**)
+10. **Presentation site is docs-only** — `presentation/` (Phase 7) must not become the product API surface; product UI stays in `frontend/` (Phase 5)
+11. **`docs/code_flow.md` stays true to the code** — any change to the pricing pipeline’s execution shape must update that doc (tables + Mermaid) in the same change; see Phase 6 note and [`docs/code_flow.md`](code_flow.md)

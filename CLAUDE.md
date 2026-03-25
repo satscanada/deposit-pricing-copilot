@@ -48,7 +48,8 @@ Final Rate = Base Rate + Personalized Spread
 | Agent Framework | Google ADK (adk run / adk web) |
 | LLM client | ADK **`LiteLlm`** targeting LiteLLM OpenAI-compatible API (not direct `google-genai` for agent LLM calls) |
 | MCP | Custom servers: postgres_mcp, filesystem_mcp |
-| Frontend | React + Vite + shadcn/ui |
+| Product frontend | React + Vite + shadcn/ui (`frontend/`, Phase 5) |
+| Presentation site | React + Vite + Tailwind (`presentation/`, Phase 7 — Vercel static explainer, not the product UI) |
 | Package manager | uv |
 | Linting | ruff + mypy |
 | Testing | pytest |
@@ -81,7 +82,7 @@ Quick reference:
 
 This project uses **Edictum** as the guardrails layer for agent tool calls.
 
-**Not implemented in MVP** — but documented so it is not an afterthought.
+**Planned in Phase 8** (post-MVP) — documented early so it is not an afterthought.
 
 The core problem: LLMs can be prompted or injected into calling tools they
 should not call, even if the system prompt says otherwise. Edictum enforces
@@ -183,6 +184,8 @@ Score maps to tier → tier maps to spread (defined in policy JSON).
 |---|---|
 | Use case spec | `docs/use_case_a_v2.md` |
 | Dev plan | `docs/DEVELOPMENT_PLAN.md` |
+| Presentation spec (Phase 7) | `docs/presentation_site.md` |
+| Code flow (developers) | `docs/code_flow.md` |
 | Pricing policy | `backend/config/pricing_policy_TD_1Y.json` |
 | Deterministic tool | `backend/app/tools/pricing_calculator.py` |
 | Agents | `backend/app/agents/` |
@@ -200,6 +203,7 @@ Score maps to tier → tier maps to spread (defined in policy JSON).
 - Use `async/await` throughout (FastAPI async handlers, async DB queries)
 - Tests go in `backend/tests/`, one file per module
 - The pricing calculator must be pure functions — no side effects, no DB calls
+- If you change the **pricing execution path** (agents, orchestrator, `PricingContext`, pricing routes, calculator boundaries, or pipeline DB/MCP usage), update **`docs/code_flow.md`** in the same change
 
 ---
 

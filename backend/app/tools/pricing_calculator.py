@@ -26,6 +26,17 @@ class DefaultHandlingResult:
     reason_codes: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class PreCompliancePricing:
+    """Score and tier spread before Compliance applies caps."""
+
+    relationship_score: int
+    spread_tier: str
+    tier_spread: Decimal
+    score_breakdown: dict[str, int]
+    reason_codes: list[str]
+
+
 def _signal_age_days(freshness: date, as_of: date) -> int:
     """Days since signal_freshness_date (negative if freshness is in the future)."""
 
@@ -175,6 +186,34 @@ def _positive_signal_reason_codes(breakdown: dict[str, int]) -> list[str]:
     return codes
 
 
+def compute_pre_compliance_pricing(
+    customer: Customer,
+    signals: CustomerSignals,
+    policy: PricingPolicy,
+    request: PricingRequest,
+    *,
+    as_of: date | None = None,
+) -> PreCompliancePricing:
+    """Defaults → score → tier spread; caps and final rate are Compliance Agent."""
+
+    pricing_date = as_of if as_of is not None else date.today()
+    defaults = handle_defaults(customer, signals, policy, as_of=pricing_date)
+    score, breakdown = calculate_score(customer, signals, policy, defaults)
+    tier, raw_spread = map_score_to_tier(score, policy)
+
+    reason_codes = list(defaults.reason_codes)
+    if not defaults.insufficient_history and not defaults.stale_signals:
+        reason_codes.extend(_positive_signal_reason_codes(breakdown))
+
+    return PreCompliancePricing(
+        relationship_score=score,
+        spread_tier=tier,
+        tier_spread=raw_spread,
+        score_breakdown=breakdown,
+        reason_codes=reason_codes,
+    )
+
+
 def compute_pricing(
     customer: Customer,
     signals: CustomerSignals,
@@ -185,17 +224,12 @@ def compute_pricing(
 ) -> PricingResponse:
     """Run defaults → score → tier → caps; return structured `PricingResponse`."""
 
-    pricing_date = as_of if as_of is not None else date.today()
-    defaults = handle_defaults(customer, signals, policy, as_of=pricing_date)
-    score, breakdown = calculate_score(customer, signals, policy, defaults)
-    tier, raw_spread = map_score_to_tier(score, policy)
-    capped_spread, caps_applied = apply_caps(
-        raw_spread, customer.customer_segment, policy
+    pre = compute_pre_compliance_pricing(
+        customer, signals, policy, request, as_of=as_of
     )
-
-    reason_codes = list(defaults.reason_codes)
-    if not defaults.insufficient_history and not defaults.stale_signals:
-        reason_codes.extend(_positive_signal_reason_codes(breakdown))
+    capped_spread, caps_applied = apply_caps(
+        pre.tier_spread, customer.customer_segment, policy
+    )
 
     final_rate = policy.base_rate + capped_spread
 
@@ -205,12 +239,12 @@ def compute_pricing(
         tenor_months=request.tenor_months,
         deposit_amount=request.deposit_amount,
         base_rate=policy.base_rate,
-        relationship_score=score,
-        spread_tier=tier,
+        relationship_score=pre.relationship_score,
+        spread_tier=pre.spread_tier,
         personalized_spread=capped_spread,
         final_rate=final_rate,
-        score_breakdown=breakdown,
-        reason_codes=reason_codes,
+        score_breakdown=pre.score_breakdown,
+        reason_codes=pre.reason_codes,
         caps_applied=caps_applied,
         explanation=None,
     )

@@ -26,11 +26,16 @@ deposit-pricing-copilot/
 │
 ├── docs/
 │   ├── use_case_a_v2.md           ← Business spec and requirements (source of truth)
-│   ├── DEVELOPMENT_PLAN.md        ← Phase plan, repo structure, design rules
+│   ├── DEVELOPMENT_PLAN.md        ← Phase plan, repo structure, design rules (Phases 1–8)
+│   ├── code_flow.md               ← Developer code walkthrough + Mermaid (Phase 6.5)
+│   ├── presentation_site.md       ← Phase 7 spec — Vercel presentation app
 │   ├── CLAUDE.md                  ← Full project context for AI assistants
 │   ├── llm_value_viewpoint.md     ← Why LLM is used (and where it must not be)
 │   ├── session_context_architecture.md  ← How sessions and context work
-│   └── guardrails_edictum.md      ← Guardrails intro (Edictum, post-MVP)
+│   └── guardrails_edictum.md      ← Guardrails intro (Edictum → Phase 8)
+│
+├── presentation/                  ← Phase 7 — React/Vite/Tailwind explainer (Vercel)
+├── frontend/                      ← Phase 5 — product UI (not started)
 │
 └── .cursor/rules/
     ├── general.mdc            ← Always-on coding rules
@@ -162,15 +167,18 @@ When you need the exact JSON format for the pricing policy config.
 
 Key sections:
 - **Repository Structure** — the full directory tree to create
-- **Phase Breakdown** — Phases 1–7 with explicit task lists and deliverables
+- **Phase Breakdown** — Phases 1–8 with explicit task lists and deliverables
 - **Pricing Policy Config Format** — the exact JSON structure for
   `pricing_policy_TD_1Y.json`
 - **Customer Personas** — C001–C005 seed data with expected tier for each
 - **Key Design Rules** — 8 rules enforced in code review (rule 8 = guardrails)
-- **Phase 7 — Guardrails** — post-MVP Edictum task list
+- **Phase 7 — Presentation** — Vite/Tailwind explainer in `presentation/`, Vercel deploy
+- **Phase 8 — Guardrails** — post-MVP Edictum task list
 
-**Note:** Phase 7 (Guardrails) is explicitly post-MVP. Do not start it
-until Phases 1–6 are complete and working.
+**Note:** Phase 8 (Edictum) is explicitly post-MVP. Start it only after the
+core product path is stable (typically through Phase 5–6). Phase 7 (presentation)
+is a separate Vercel deployable explainer and can be built in parallel once
+the architecture is settled.
 
 ---
 
@@ -230,10 +238,25 @@ when building Phase 4 models.
 
 ---
 
+### `docs/presentation_site.md`
+**What:** Spec for the **Phase 7** presentation app — React + Vite + Tailwind under `presentation/`,
+deployed on **Vercel**, with Mermaid diagrams and project narrative. Distinct from the Phase 5 product UI (`frontend/`).
+**When to read:** Before scaffolding task 7.1 in `STATUS.md`. When setting up the monorepo Vercel project (root = `presentation`).
+
+---
+
+### `docs/code_flow.md`
+**What:** **Code-first** tour of the backend: directory map, which module writes which `PricingContext` fields,
+Mermaid **flowchart** (package dependencies) and **sequence** (target pricing request through agents).
+**When to read:** Before editing agents, DB layer, or calculator; when onboarding a new developer to the Python tree.
+**When to update:** **Whenever** pipeline code changes — same session/PR as the code (not only after 4.6/4.8). Trigger list is at the top of the file; `STATUS.md` Phase 6 and `.cursor/rules/general.mdc` repeat the rule.
+
+---
+
 ### `docs/guardrails_edictum.md`
 **What:** Introduction to Edictum as the guardrails layer.
 No implementation — concept, rationale, and pre-defined contracts only.
-**When to read:** Phase 7 (post-MVP). Or when explaining to stakeholders
+**When to read:** Phase 8 (post-MVP). Or when explaining to stakeholders
 why system-prompt safety instructions are not sufficient.
 
 Contains:
@@ -339,7 +362,7 @@ builds understanding correctly:
 | 4 | `docs/DEVELOPMENT_PLAN.md` | Engineering plan — phases, structure, rules |
 | 5 | `docs/CLAUDE.md` | Full technical context — stack, agents, signals |
 | 6 | `docs/session_context_architecture.md` | Context flow — before any agent code |
-| 7 | `docs/guardrails_edictum.md` | Safety — understand the gap before Phase 7 |
+| 7 | `docs/guardrails_edictum.md` | Safety — understand the gap before Phase 8 (Edictum) |
 | 8 | `README.md` | Install and run — Docker, `.env`, scripts |
 | 9 | `CURSOR_START.md` | Workflow — STATUS.md, Cursor rules |
 
@@ -416,7 +439,9 @@ suggests something that violates these, stop and correct it.
 | Never send raw DB records to the LLM | Keeps token cost low, model quality high |
 | `LLM_MODEL` + LiteLLM from env/settings — never hardcoded | Model swap via proxy / env without code change |
 | `InMemorySessionService` for MVP — no Redis | No over-engineering for a learning project |
-| Guardrails (Edictum) are post-MVP but pre-production | Safety contracts, not optional at demo stage |
+| Guardrails (Edictum, Phase 8) are post-MVP but pre-production | Safety contracts, not optional at demo with real data |
+| `presentation/` (Phase 7) is not the product API | Shareable docs site on Vercel; product UI is `frontend/` (Phase 5) |
+| Pipeline code changes → update `docs/code_flow.md` | Same PR/session; see file header + `STATUS.md` Phase 6 note |
 
 ---
 
@@ -427,6 +452,8 @@ suggests something that violates these, stop and correct it.
 | 1.0 | Initial creation covering all 13 files | [today] |
 | 1.1 | Phase 1 complete: README, STATUS in repo, scripts tree, reading order + Cursor prompt tweaks | 2026-03-24 |
 | 1.2 | Plan + docs: Phase 3A LiteLLM, Phase 4+ LLM via proxy; `.env.example` / ADK rules / README aligned | 2026-03-24 |
+| 1.3 | Phases 7–8: presentation site (Vercel) vs Edictum guardrails; `docs/presentation_site.md` | 2026-03-24 |
+| 1.4 | `docs/code_flow.md` — ongoing maintenance rule (STATUS Phase 6, general.mdc, DEVELOPMENT_PLAN rule 11) | 2026-03-24 |
 
 ---
 

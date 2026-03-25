@@ -12,6 +12,7 @@ dependencies = [
     "google-genai",
     "google-adk",
     "mcp>=1.26.0",
+    "litellm>=1.82.6",
 ]
 
 [dependency-groups]

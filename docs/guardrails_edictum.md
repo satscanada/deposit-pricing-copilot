@@ -4,6 +4,8 @@
 > Guardrails are flagged here so they are not an afterthought when this
 > system moves toward production or demo use.
 
+**Engineering phase:** Edictum implementation is **Phase 8** in [`docs/DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md) and [`STATUS.md`](../STATUS.md) (task checklist 8.1–8.7).
+
 ---
 
 ## The Problem This Solves
