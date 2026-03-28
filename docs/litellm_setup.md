@@ -7,6 +7,13 @@ This project routes **all agent LLM calls** (Phase 4+) through **[LiteLLM](https
 
 Deterministic pricing and MCP servers do **not** use LiteLLM.
 
+### Security (March 2026)
+
+LiteLLM published a [security update for a suspected supply-chain incident on PyPI](https://docs.litellm.ai/blog/security-update-march-2026): **`litellm==1.82.7`** and **`litellm==1.82.8`** were malicious and **removed from PyPI**. Use **`1.82.6` or earlier**, or a **later release only after LiteLLM confirms it is safe**.
+
+- **This repo’s backend** pins `litellm>=1.82.6,!=1.82.7,!=1.82.8` in `backend/pyproject.toml` (see `uv.lock` for the resolved wheel).
+- **Official LiteLLM Proxy Docker image** (`ghcr.io/berriai/litellm`, e.g. **v1.82.3**) was **not impacted** per the same advisory; rotate secrets only if you installed the compromised **PyPI** versions during the affected window.
+
 ---
 
 ## What you configure
@@ -94,11 +101,13 @@ Align with the **master key** and **model id** LiteLLM accepts:
 ```env
 LITELLM_BASE_URL=http://127.0.0.1:4000/v1
 LITELLM_API_KEY=sk-local-dev-only-change-me
-LLM_MODEL=gemini/gemini-2.0-flash
+LLM_MODEL=gemini-3-flash-preview
 ```
 
 - **`LITELLM_API_KEY`** must match **`LITELLM_MASTER_KEY`** on the proxy (unless you use virtual keys / team keys — advanced).
-- **`LLM_MODEL`** must be a model string **LiteLLM can route** (often `gemini/<google-model-id>`). If you defined a `model_name` alias in config, use that alias instead.
+- **`LLM_MODEL`** must match a model id the **proxy exposes on the OpenAI-compatible API**. List them with `GET {LITELLM_BASE_URL%/}/models` (same auth as chat). If your proxy only registers `gemini-3-flash-preview`, use that exact string — do not assume `gemini/gemini-2.0-flash` unless the proxy lists it.
+- **`settings.py`** maps bare **versioned** Gemini ids (`gemini-2.0-flash`) to `gemini/gemini-2.0-flash` for LiteLLM routing; proxy-only names stay unchanged.
+- **Explainability** calls `litellm.acompletion` with `custom_llm_provider="openai"` when `LITELLM_BASE_URL` is set so requests use **`/v1/chat/completions`** (avoids `generateContent` 405 on some proxies). **`adk web`** `LiteLlm` passes the same hint.
 
 ---
 

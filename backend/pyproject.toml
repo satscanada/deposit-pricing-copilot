@@ -12,7 +12,9 @@ dependencies = [
     "google-genai",
     "google-adk",
     "mcp>=1.26.0",
-    "litellm>=1.82.6",
+    # Exclude compromised PyPI releases 1.82.7 / 1.82.8 (Mar 2026 supply-chain incident).
+    # See https://docs.litellm.ai/blog/security-update-march-2026 — pin/skip until a verified newer release.
+    "litellm>=1.82.6,!=1.82.7,!=1.82.8",
 ]
 
 [dependency-groups]
@@ -36,7 +38,7 @@ pythonpath = ["."]
 testpaths = ["tests"]
 
 [tool.ruff]
-src = ["app", "tests"]
+src = ["app", "tests", "adk_agents"]
 target-version = "py312"
 
 [tool.ruff.lint]

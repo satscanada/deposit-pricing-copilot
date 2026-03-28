@@ -1,6 +1,7 @@
 """API request/response models for pricing (structured contract for Phase 4+)."""
 
 from decimal import Decimal
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -14,6 +15,13 @@ class PricingRequest(BaseModel):
     product: str
     tenor_months: int = Field(gt=0, le=600)
     deposit_amount: Decimal = Field(gt=0)
+
+
+class PricingRecommendRequest(PricingRequest):
+    """Pricing input plus optional ADK session hints (multi-turn / debugging)."""
+
+    user_id: str | None = Field(default=None, max_length=128)
+    session_id: str | None = Field(default=None, max_length=128)
 
 
 class PricingResponse(BaseModel):
@@ -34,3 +42,11 @@ class PricingResponse(BaseModel):
     reason_codes: list[str] = Field(default_factory=list)
     caps_applied: dict[str, object] | None = None
     explanation: str | None = None
+
+
+class PricingRecommendResponse(PricingResponse):
+    """Calculator-shaped body plus intra-request trace and explainability NBA."""
+
+    request_id: str
+    trace: list[dict[str, Any]] = Field(default_factory=list)
+    next_best_action: str | None = None

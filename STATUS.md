@@ -6,13 +6,13 @@
 > composer prompt is marked current — see **## After each phase ends** in `CURSOR_START.md`.
 
 ## Current Phase
-Phase 4 — Agent Orchestration (LLM via LiteLLM)
+Phase 5 — Frontend (React + Vite + shadcn/ui)
 
 ## Active Task
-🔄 Task 4.6 — root_agent in backend/agent.py (orchestrator; `LiteLlm` → `LITELLM_*` + `LLM_MODEL`)
+🔄 Task 5.1 — React + Vite + shadcn/ui scaffold
 
 ## Last Updated
-2026-03-24 [TOOL USED: Cursor] — Doc hygiene: `docs/code_flow.md` ongoing maintenance tied to backend/agent changes (STATUS Phase 6 note, general.mdc, DEVELOPMENT_PLAN, CLAUDE) ✓
+2026-03-28 [TOOL USED: Cursor] — **`README.md`** + **`docs/code_flow.md`** synced for Phase 4 handoff: status table (through Phase 4 ✅), pricing API contract (200/400/500, audit best-effort), `LLM_MODEL` ↔ `/v1/models`, curl example, ADK vs HTTP runner note; code_flow HTTP contract, LiteLLM `custom_llm_provider`, settings normalization, test index (+ `test_compliance_caps_mapping`, `test_root_agent`). **`.env.example`** model-list comment typo fixed.
 
 ---
 
@@ -53,7 +53,7 @@ Phase 4 — Agent Orchestration (LLM via LiteLLM)
 - [x] 3A.3 — Smoke test: OpenAI-compatible call through LiteLLM → Gemini (`scripts/litellm_smoke.sh`) ✅ 2026-03-24
 - [x] 3A.4 — README/docs: start order, how to swap `LLM_MODEL` without app Google key ✅ 2026-03-24
 
-## Phase 4 — Agent Orchestration (LLM via LiteLLM)
+## Phase 4 — Agent Orchestration (LLM via LiteLLM) ✅ COMPLETE (2026-03-28)
 
 - [x] 4.0 — Read docs/session_context_architecture.md (pre-req before any agent code) ✅ 2026-03-24
 - [x] 4.1 — customer_insight_agent (ADK Agent, get_customer_signals tool, freshness check) ✅ 2026-03-24
@@ -61,10 +61,10 @@ Phase 4 — Agent Orchestration (LLM via LiteLLM)
 - [x] 4.3 — pricing_decision_agent (ADK Agent, pricing_calculator tool, applies defaults) ✅ 2026-03-24
 - [x] 4.4 — compliance_agent (ADK Agent, apply_caps tool — always runs) ✅ 2026-03-24
 - [x] 4.5 — explainability_agent (ADK Agent, LLM **via LiteLLM** — explanation + NBA) ✅ 2026-03-24
-- [ ] 4.6 — root_agent in backend/agent.py (orchestrator; `LiteLlm` → `LITELLM_BASE_URL` + `LLM_MODEL`)
-- [ ] 4.7 — adk web smoke (**LiteLLM up**): C001–C005 tier + explanation
-- [ ] 4.8 — FastAPI POST /api/v1/pricing/recommend (wraps ADK runner for React frontend)
-- [ ] 4.9 — End-to-end test: curl C004 → PLATINUM tier response with trace ✓
+- [x] 4.6 — root_agent: `adk_agents/deposit_pricing/agent.py` + shim `backend/agent.py` (`LiteLlm` → `LITELLM_*` + `LLM_MODEL`; `SequentialAgent` `pricing_pipeline`) ✅ 2026-03-24
+- [x] 4.7 — Persona smoke (**LiteLLM up**): `scripts/pricing_personas_smoke.py` C001–C005 tier + explanation (fallback if LLM misconfigured) ✅ 2026-03-28
+- [x] 4.8 — FastAPI `POST /api/v1/pricing/recommend` + `PricingRecommendResponse` (trace, NBA) ✅ 2026-03-28
+- [x] 4.9 — `scripts/pricing_recommend_smoke.sh` + pytest (`test_pricing_recommend_api.py`; opt-in `RUN_PRICING_E2E=1`) ✅ 2026-03-28
 
 ## Phase 5 — Frontend
 
@@ -79,7 +79,7 @@ Phase 4 — Agent Orchestration (LLM via LiteLLM)
 
 ## Phase 6 — Polish
 
-> **`docs/code_flow.md` upkeep (ongoing, not a one-off):** Whenever a task changes **agent wiring**, **`PricingContext`**, **pricing HTTP routes**, **calculator I/O boundaries**, **DB/MCP surfaces** used by the pipeline, or **meaningful module layout** under `backend/app/` — update **`docs/code_flow.md`** (tables, repo map, Mermaid) **in the same session / PR** as the code. See `.cursor/rules/general.mdc` and Phase 6 in `docs/DEVELOPMENT_PLAN.md`.
+> **`docs/code_flow.md` upkeep (ongoing, not a one-off):** Whenever a task changes **agent wiring**, **`backend/adk_agents/**/agent.py`**, **`PricingContext`**, **pricing HTTP routes**, **calculator I/O boundaries**, **DB/MCP surfaces** used by the pipeline, or **meaningful module layout** under `backend/app/` — update **`docs/code_flow.md`** (tables, repo map, Mermaid) **in the same session / PR** as the code. See `.cursor/rules/general.mdc` and Phase 6 in `docs/DEVELOPMENT_PLAN.md`.
 
 - [ ] 6.1 — Edge case audit (all reason codes exercised)
 - [ ] 6.2 — pricing_audit table verified populated
@@ -137,6 +137,8 @@ Phase 4 — Agent Orchestration (LLM via LiteLLM)
 | 4.3 | 2026-03-24 | Cursor | `PreCompliancePricing`, `compute_pre_compliance_pricing`, `PricingDecisionAgent`, `calculate_pricing` tool, `decision_error_code`, `tests/test_pricing_decision_agent.py` |
 | 4.4 | 2026-03-24 | Cursor | `ComplianceAgent`, `apply_spread_caps` + `FunctionTool`, `run_compliance`, `compliance_error_code`, `tests/test_compliance_agent.py` |
 | 4.5 | 2026-03-24 | Cursor | `ExplainabilityAgent`, `generate_explanation` tool, `litellm` + `acompletion`, `explainability_summary`, `explainability_error_code`, `tests/test_explainability_agent.py` |
+| 4.6 | 2026-03-24 | Cursor | `adk_agents/deposit_pricing/agent.py` lazy `root_agent`, `Agent`+`LiteLlm`, `SequentialAgent` pipeline; `backend/agent.py` shim; `tests/test_root_agent.py`; README `adk web` |
+| 4.7–4.9 | 2026-03-28 | Cursor | `app/api/v1/pricing.py`, `app/services/pricing_adk_runner.py` (ordered logic = `pricing_pipeline`), `pricing_audit` on success; `scripts/pricing_personas_smoke.py`, `pricing_recommend_smoke.sh`; tests `test_pricing_recommend_api.py`, `test_compliance_caps_mapping.py`; LiteLLM proxy: `custom_llm_provider=openai`, `LLM_MODEL` vs `/v1/models` |
 | 6.5 | 2026-03-24 | Cursor | `docs/code_flow.md` — backend map, `PricingContext` write order, Mermaid flowchart + sequence (target E2E), test tracing notes |
 
 ---
@@ -157,6 +159,11 @@ Phase 4 — Agent Orchestration (LLM via LiteLLM)
 | `avg_monthly_balance: Decimal \| None` | Distinguish “not calculated” (→ BALANCE_UNAVAILABLE) from true zero balance | 2026-03-24 |
 | **LiteLLM** for all LLM calls (Phase 3A–4+) | Google key on proxy only; swap models via `LLM_MODEL` + LiteLLM config | 2026-03-24 |
 | **`litellm` PyPI package** in backend | ADK `LiteLlm` + explainability `acompletion` require `litellm` import | 2026-03-24 |
+| **`backend/adk_agents/`** for `adk web` | Isolated agents dir (only `deposit_pricing/`); avoids treating `app/` as an agent | 2026-03-24 |
+| LiteLLM PyPI exclude `1.82.7`, `1.82.8` | Mar 2026 supply-chain incident; proxy Docker e.g. v1.82.3 unaffected per [advisory](https://docs.litellm.ai/blog/security-update-march-2026) | 2026-03-24 |
 | MCP `log_pricing_decision(record: dict)` | One JSON object matches MCP tool schema; parsed in `parse_audit_tool_args` | 2026-03-24 |
 | Phases 7 / 8 split | Phase 7 = `presentation/` Vite site on Vercel; Phase 8 = Edictum (was old Phase 7) | 2026-03-24 |
 | `docs/code_flow.md` maintenance | Same PR/session as code when agent/API/context/calculator/DB pipeline shape changes | 2026-03-24 |
+| FastAPI pricing uses in-process pipeline, not ADK `Runner` | `InMemorySessionService` persists state via event deltas; in-place `session.state` edits from `BaseAgent` do not round-trip on `get_session` — API calls `run_*_logic` in sequence instead | 2026-03-28 |
+| LiteLLM proxy: `custom_llm_provider="openai"` + model id from `/v1/models` | Avoids `generateContent` 405 on OpenAI-compatible proxy; `LLM_MODEL` must match proxy’s listed model id | 2026-03-28 |
+| `LLM_MODEL` normalization | Only versioned bare ids (`gemini-2.0-flash`) → `gemini/gemini-2.0-flash`; proxy names like `gemini-3-flash-preview` unchanged | 2026-03-28 |

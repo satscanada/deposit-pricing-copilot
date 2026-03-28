@@ -23,7 +23,7 @@ class CustomerSignals(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     customer_id: str = Field(max_length=64)
-    # None = not yet calculated → treat as 0 for scoring; emit BALANCE_UNAVAILABLE (use_case_a_v2).
+    # None → treat balance as 0 for scoring; BALANCE_UNAVAILABLE (use_case_a_v2).
     avg_monthly_balance: Decimal | None = None
     local_transfer_count: int = Field(default=0, ge=0)
     intl_remittance_count: int = Field(default=0, ge=0)

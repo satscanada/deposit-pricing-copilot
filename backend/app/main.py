@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.api.v1.pricing import router as pricing_v1_router
 from app.core.settings import get_settings
 
 
@@ -20,6 +21,8 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+app.include_router(pricing_v1_router, prefix="/api/v1/pricing")
 
 
 @app.get("/health")

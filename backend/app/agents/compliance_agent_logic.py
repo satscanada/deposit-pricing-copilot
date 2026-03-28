@@ -16,6 +16,18 @@ _CAP_TRACE_LABELS: dict[str, str] = {
 }
 
 
+def caps_trace_labels_to_flags(labels: list[str]) -> dict[str, bool]:
+    """Map compliance trace labels to ``apply_caps``-style booleans (API / audit)."""
+
+    out = {k: False for k in _CAP_TRACE_LABELS}
+    rev = {v: k for k, v in _CAP_TRACE_LABELS.items()}
+    for lab in labels:
+        key = rev.get(lab)
+        if key:
+            out[key] = True
+    return out
+
+
 def _caps_dict_to_list(flags: dict[str, bool]) -> list[str]:
     """Stable order for trace and API."""
 

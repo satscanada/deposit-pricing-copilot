@@ -62,9 +62,9 @@ async def _call_litellm_explanation(
 ) -> str:
     """Single chat completion via LiteLLM (OpenAI-compatible proxy)."""
 
-    resp = await acompletion(
-        model=settings.llm_model,
-        messages=[
+    completion_kwargs: dict[str, Any] = {
+        "model": settings.llm_model,
+        "messages": [
             {"role": "system", "content": _SYSTEM_PROMPT},
             {
                 "role": "user",
@@ -75,10 +75,16 @@ async def _call_litellm_explanation(
                 ),
             },
         ],
-        api_base=settings.litellm_base_url,
-        api_key=settings.litellm_api_key,
-        temperature=0.4,
-    )
+        "api_base": settings.litellm_base_url,
+        "api_key": settings.litellm_api_key,
+        "temperature": 0.4,
+    }
+    # LiteLLM proxy speaks OpenAI-compatible chat; without this, ``gemini/…`` can
+    # hit native ``generateContent`` on the proxy host (405).
+    if settings.litellm_base_url.strip():
+        completion_kwargs["custom_llm_provider"] = "openai"
+
+    resp = await acompletion(**completion_kwargs)
     choice = resp.choices[0]
     content = choice.message.content
     if not content:
@@ -141,7 +147,8 @@ async def run_explainability(
             }
         )
     except Exception as exc:
-        logger.warning("Explainability LLM call failed: %s", exc, exc_info=True)
+        # Routine LiteLLM failures: log message only (no traceback spam).
+        logger.warning("Explainability LLM call failed: %s", exc)
         duration_ms = int((time.perf_counter() - t0) * 1000)
         return pc.model_copy(
             update={

@@ -23,6 +23,7 @@ docs/DEVELOPMENT_PLAN.md                ← Phase plan and task list (through Ph
 docs/code_flow.md                       ← Code execution map + Mermaid (onboarding)
 docs/presentation_site.md               ← Phase 7 — Vite/Tailwind explainer for Vercel
 presentation/                           ← Phase 7 app (scaffold when starting 7.1)
+backend/adk_agents/                     ← ADK root_agent (`adk web adk_agents`)
 backend/app/tools/pricing_calculator.py ← Deterministic tool (no LLM)
 backend/app/agents/                     ← All agents
 backend/app/mcp/                        ← MCP servers

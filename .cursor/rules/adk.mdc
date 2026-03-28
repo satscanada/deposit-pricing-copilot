@@ -1,6 +1,6 @@
 ---
 description: Google ADK agent structure rules — apply when working on agents/ or agent.py
-globs: ["backend/app/agents/**/*.py", "backend/agent.py"]
+globs: ["backend/app/agents/**/*.py", "backend/adk_agents/**/*.py", "backend/agent.py"]
 alwaysApply: false
 ---
 
@@ -11,119 +11,46 @@ This project uses Google ADK (`adk run` / `adk web`) as the agent runner.
 Do NOT use freeform async agent classes. All agents must follow the ADK pattern.
 
 ## Model (via LiteLLM)
-All agent LLM traffic goes through **LiteLLM** (OpenAI-compatible). Read **`LLM_MODEL`** and LiteLLM connection settings from environment / `settings` — never hardcode:
+All **orchestrator** LLM traffic goes through **LiteLLM** (OpenAI-compatible). Read **`LLM_MODEL`** and LiteLLM connection settings from **`get_settings()`** / env — never hardcode:
 
 ```python
-import os
-from google.adk.agents import Agent
 from google.adk.models.lite_llm import LiteLlm
+from app.core.settings import get_settings
 
-# Point LiteLlm at LITELLM_BASE_URL + LITELLM_API_KEY per ADK + LiteLLM docs (Phase 3A).
-model = LiteLlm(model=os.environ["LLM_MODEL"])
+s = get_settings()
+model = LiteLlm(model=s.llm_model.strip(), api_base=s.litellm_base_url.strip(), api_key=s.litellm_api_key.strip())
 ```
 
 `LLM_MODEL` is a LiteLLM route id (e.g. `gemini/gemini-2.0-flash`). Google AI Studio key lives on **LiteLLM**, not in the app `.env`.
-If required env vars are missing, raise a clear startup error — do not fall back silently.
+If required env vars are missing, **`build_root_agent()`** raises `RuntimeError` — do not fall back silently.
 
-## Agent Entry Point
-`adk run` and `adk web` require a `root_agent` exported from `backend/agent.py`:
+## Agent entry (`root_agent`)
+- **Canonical:** `backend/adk_agents/deposit_pricing/agent.py` — exports lazy **`root_agent`** (PEP 562 `__getattr__`) and **`build_root_agent()`**.
+- **Shim:** `backend/agent.py` re-exports `root_agent` for readers expecting a file at backend root.
+- **ADK Web:** from `backend/`, run `uv run --env-file ../.env adk web adk_agents` — agents dir contains only `deposit_pricing/` so `app/` and `tests/` are not scanned as agents.
 
-```python
-# backend/agent.py  ← ADK entry point
-from google.adk.agents import Agent
-from app.agents.customer_insight import customer_insight_agent
-from app.agents.policy import policy_agent
-from app.agents.pricing_decision import pricing_decision_agent
-from app.agents.compliance import compliance_agent
-from app.agents.explainability import explainability_agent
+Composition in this repo:
+- **`pricing_orchestrator`** — `Agent` (`LlmAgent`) with `LiteLlm`, instruction to transfer to `pricing_pipeline`.
+- **`pricing_pipeline`** — `SequentialAgent` with sub-agents in order: customer_insight → policy → pricing_decision → compliance → explainability.
 
-root_agent = Agent(
-    name="pricing_orchestrator",
-    model=model,
-    description="Orchestrates deposit pricing recommendation flow.",
-    instruction="""
-        You coordinate the deposit pricing workflow.
-        Always invoke agents in order:
-        1. customer_insight → 2. policy → 3. pricing_decision
-        → 4. compliance (always) → 5. explainability
-        Never skip compliance. Never calculate pricing yourself.
-    """,
-    sub_agents=[
-        customer_insight_agent,
-        policy_agent,
-        pricing_decision_agent,
-        compliance_agent,
-        explainability_agent,
-    ]
-)
-```
-
-## Sub-Agent Pattern
-Each agent is an `Agent` instance in its own file, composed into the root:
-
-```python
-# backend/app/agents/customer_insight.py
-from google.adk.agents import Agent
-from app.tools.db_tools import get_customer_signals_tool
-
-customer_insight_agent = Agent(
-    name="customer_insight",
-    model=model,
-    description="Fetches and validates customer relationship signals from PostgreSQL.",
-    instruction="""
-        Fetch customer signals using the get_customer_signals tool.
-        Check signal_freshness_date — if older than 90 days, mark as STALE_DATA.
-        Return structured CustomerSignals. Never query the DB directly.
-    """,
-    tools=[get_customer_signals_tool]
-)
-```
-
-## Tools Pattern
-Tools are plain Python functions. Use `google.adk.tools.FunctionTool` or pass directly:
-
-```python
-# backend/app/tools/db_tools.py
-async def get_customer_signals(customer_id: str) -> dict:
-    """Fetch customer relationship signals from PostgreSQL.
-
-    Args:
-        customer_id: The unique customer identifier.
-
-    Returns:
-        Customer signals dict with freshness date, or error dict if not found.
-    """
-    ...
-```
-
-ADK uses the docstring to describe the tool to the model — keep them accurate and specific.
+## Sub-agent pattern
+Pipeline steps are **`BaseAgent`** subclasses in `backend/app/agents/*_agent.py` with `_run_async_impl`, composed via **`build_*_agent()`** factories.
 
 ## Compliance Agent — Never Optional
-The compliance agent MUST be listed in `sub_agents` and MUST be invoked every time.
-The orchestrator instruction must explicitly say "always invoke compliance."
-Do not make it conditional on tier or spread value.
+`pricing_pipeline` **must** include compliance before explainability. Do not reorder or gate compliance on tier/spread.
 
-## LLM-Only Agents
-Only these agents use the LLM (routed via LiteLLM → Gemini or other provider):
-- `pricing_orchestrator` — routing and coordination
-- `explainability` — generating explanation and NBA text
+## LLM usage
+- **Orchestrator:** LiteLLM via ADK `LiteLlm` (routing / transfer).
+- **Explainability:** `litellm.acompletion` in `explainability_agent_logic.py` (structured summary in, JSON explanation + NBA out).
 
-All other agents use LLM for tool invocation only — they do not generate free-form text.
-The pricing calculation itself happens in deterministic tools, not in any agent prompt.
-
-## adk web (Development UI)
-Before building the React frontend (Phase 5), use `adk web` for end-to-end testing (**start LiteLLM first**):
-
+## adk web (development UI)
 ```bash
 cd backend
-adk web
+uv run --env-file ../.env adk web adk_agents
 ```
-
-This gives a built-in chat interface connected to `root_agent`.
-Test all 5 customer personas (C001–C005) here before touching frontend code.
+Start **LiteLLM** first. Session state must include **`pricing_context`** before the sequential pipeline runs (Phase 4.8 API will set it).
 
 ## Never Do This
-- Never hardcode the model name — always use `os.environ["LLM_MODEL"]` (and LiteLLM URL/key from settings)
-- Never call sub-agents directly from code — compose via `sub_agents=[...]`
-- Never put pricing math in agent instructions or tool docstrings
-- Never skip compliance by making it a conditional sub-agent
+- Never hardcode the model name — use settings / `LLM_MODEL`
+- Never put pricing math in orchestrator instructions
+- Never skip compliance or remove it from `SequentialAgent.sub_agents`

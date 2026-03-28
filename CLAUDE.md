@@ -124,7 +124,7 @@ root_agent = Agent(
 ```
 
 **Key ADK conventions to follow:**
-- Entry point for `adk run` is `agent.py` at package root exposing `root_agent`
+- **`root_agent`:** `backend/adk_agents/deposit_pricing/agent.py` (lazy export); shim `backend/agent.py`. Run **`adk web adk_agents`** from `backend/` (see README).
 - Sub-agents are composed via `sub_agents=[...]` on the parent, not called directly
 - Tools are plain Python functions decorated with `@tool` or passed as callables
 - `adk web` gives a built-in chat UI — use this before building the custom React frontend
@@ -222,6 +222,9 @@ cd backend && uv sync
 uv run --env-file ../.env python ../scripts/seed_db.py
 uv run --env-file ../.env uvicorn app.main:app --reload
 # Or from repo root: ./scripts/run_api.sh
+
+# ADK Web (Phase 4): LiteLLM up + .env
+# uv run --env-file ../.env adk web adk_agents
 
 uv run pytest
 ```

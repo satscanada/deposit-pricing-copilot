@@ -1,14 +1,22 @@
 """Settings from environment (repo `.env` and optional `backend/.env`)."""
 
+from __future__ import annotations
+
+import re
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import AliasChoices, Field, field_validator
+from pydantic import AliasChoices, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # backend/app/core/settings.py -> parents[2] == backend/, parents[3] == repo root
 _BACKEND_ROOT: Path = Path(__file__).resolve().parents[2]
 _REPO_ROOT: Path = Path(__file__).resolve().parents[3]
+
+# Bare AI Studio style ids like ``gemini-2.0-flash`` need a LiteLLM provider prefix.
+# Proxy-exposed names (e.g. ``gemini-3-flash-preview``) must stay unchanged for
+# ``/v1/chat/completions`` + ``custom_llm_provider=openai``.
+_GEMINI_VERSIONED_BARE_ID = re.compile(r"^gemini-\d+\.\d+")
 
 
 class Settings(BaseSettings):
@@ -47,12 +55,16 @@ class Settings(BaseSettings):
     litellm_base_url: str = Field(
         default="",
         validation_alias=AliasChoices("LITELLM_BASE_URL", "litellm_base_url"),
-        description="LiteLLM OpenAI-compatible base URL (e.g. http://127.0.0.1:4000/v1). Phase 4+ LLM.",
+        description=(
+            "LiteLLM OpenAI-compatible base URL (e.g. http://127.0.0.1:4000/v1)."
+        ),
     )
     litellm_api_key: str = Field(
         default="",
         validation_alias=AliasChoices("LITELLM_API_KEY", "litellm_api_key"),
-        description="LiteLLM proxy key (master or virtual). Google AI Studio key stays on LiteLLM only.",
+        description=(
+            "LiteLLM proxy key (master or virtual). Google key stays on LiteLLM only."
+        ),
     )
     llm_model: str = Field(
         default="",
@@ -72,6 +84,15 @@ class Settings(BaseSettings):
         if path.is_absolute():
             return path.resolve()
         return (_BACKEND_ROOT / path).resolve()
+
+    @model_validator(mode="after")
+    def _normalize_litellm_gemini_model_id(self) -> Settings:
+        """Map versioned bare Gemini ids to ``gemini/…`` for LiteLLM routing."""
+
+        m = self.llm_model.strip()
+        if m and "/" not in m and _GEMINI_VERSIONED_BARE_ID.match(m):
+            object.__setattr__(self, "llm_model", f"gemini/{m}")
+        return self
 
 
 @lru_cache

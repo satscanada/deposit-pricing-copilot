@@ -18,45 +18,39 @@ When every task in a phase is ✅ in `STATUS.md`:
 
 ## Done so far
 
-Phases **1–3** and **3A** are complete (foundation, calculator, **MCP**, **LiteLLM** + smoke). Next: **Phase 4** (ADK agents, `LiteLlm` → LiteLLM, orchestrator). See **STATUS.md**, **docs/DEVELOPMENT_PLAN.md**. **Before agent code:** read **`docs/session_context_architecture.md`**.
+Phases **1–4** and **3A** are complete (foundation, calculator, **MCP**, **LiteLLM**, ADK agents, **`POST /api/v1/pricing/recommend`**). Next: **Phase 5** — product UI in **`frontend/`** (React + Vite + shadcn/ui). See **STATUS.md**, **docs/DEVELOPMENT_PLAN.md**.
 
 **Later phases (roadmap):** **5** = product UI (`frontend/`). **6** = polish. **7** = **presentation** site — React/Vite/Tailwind in `presentation/`, Mermaid diagrams, **Vercel** deploy (`docs/presentation_site.md`). **8** = **Edictum** guardrails (was previously numbered Phase 7).
 
 ---
 
-## PASTE THIS — PHASE 4 (current)
+## PASTE THIS — PHASE 5 (current)
 
 ```
-You are a senior Python/FastAPI engineer helping build a Retail Deposit Pricing Copilot.
-Learning focus: Google ADK agents, MCP tools, deterministic pricing, LLM via LiteLLM only.
+You are a senior frontend engineer helping build a Retail Deposit Pricing Copilot UI.
+Learning focus: React + Vite + shadcn/ui, calling FastAPI only (no browser → LiteLLM).
 
 ## READ FIRST (in order)
 
-1. CLAUDE.md                         (root — context and do-nots)
-2. docs/CLAUDE.md                    (stack, agents, env vars)
-3. docs/session_context_architecture.md   (PricingContext, session rules — before any agent code)
-4. docs/DEVELOPMENT_PLAN.md          (Phase 4 tasks)
-5. STATUS.md                         (next task: 4.x)
+1. CLAUDE.md / docs/CLAUDE.md        (stack, API contract)
+2. docs/DEVELOPMENT_PLAN.md          (Phase 5 tasks)
+3. docs/code_flow.md                 (pricing pipeline + trace shape)
+4. STATUS.md                         (next task: 5.x)
 
-Context: MCP servers under backend/app/mcp/; pricing tool in backend/app/tools/pricing_calculator.py.
-All LLM calls: ADK LiteLlm → LITELLM_BASE_URL + LITELLM_API_KEY + LLM_MODEL from settings/env — never direct Google key in app for proxy path.
+API: POST /api/v1/pricing/recommend — body: customer_id, product, tenor_months, deposit_amount; response includes trace[], explanation, next_best_action.
 
-Do not write code until you have read 1–5 (at minimum 1, 3, 5 for a new agent session). Confirm: "Read context. Current phase: [X]. Next task: [id + name]."
+Do not write code until you have read 1–4 (at minimum 2 + 4 for a new session). Confirm: "Read context. Current phase: [X]. Next task: [id + name]."
 
 ## Rules
 
-1. One task from STATUS.md per session (e.g. 4.1 only) unless user bundles explicitly.
-2. Say what you will build in 2–3 sentences; wait for "go ahead" before coding when starting cold.
-3. No extra scope — orchestrator wiring is 4.6; do not build the full chain in a single 4.1 task.
-4. Short reasoning only (max ~5 bullets).
-5. Prefer one file at a time for large changes.
-6. Update STATUS.md after each task (✅ + time; next 🔄).
-7. When a **whole phase** finishes, roll this file per CURSOR_START.md ## After each phase ends.
+1. One task from STATUS.md per session (e.g. 5.1 only) unless user bundles explicitly.
+2. Browser talks to FastAPI only — LLM stays server-side.
+3. Update STATUS.md after each task (✅ + time; next 🔄).
+4. When a **whole phase** finishes, roll this file per CURSOR_START.md ## After each phase ends.
 
-## Session goal — Phase 4
+## Session goal — Phase 5
 
-**Agents:** customer insight → policy → pricing decision → compliance (always) → explainability (LLM via LiteLLM);
-root agent in backend/agent.py; `adk web` smoke with LiteLLM up; FastAPI POST /api/v1/pricing/recommend.
+Scaffold frontend/, PricingInput / PricingOutput / TracePanel, wire to POST /api/v1/pricing/recommend, loading and error states.
 
 If the next task is unclear, ask. Do not guess.
 ```
@@ -71,10 +65,10 @@ Live **STATUS.md** in the repo is authoritative. For a reset, align with this sh
 # STATUS.md — Deposit Pricing Copilot
 
 ## Current Phase
-Phase 4 — Agent Orchestration (LLM via LiteLLM)
+Phase 5 — Frontend (React + Vite + shadcn/ui)
 
 ## Active Task
-🔄 Task 4.6 — root_agent in backend/agent.py (orchestrator; LiteLlm → LITELLM_* + LLM_MODEL)
+🔄 Task 5.1 — React + Vite + shadcn/ui scaffold
 
 ## Last Updated
 [DATE] [TOOL]

@@ -56,7 +56,8 @@ deposit-pricing-copilot/
 │   │   ├── test_mcp_tools.py           ← Phase 3
 │   │   ├── test_compliance.py
 │   │   └── test_agents.py
-│   ├── agent.py                    ← ADK entry (Phase 4)
+│   ├── agent.py                    ← Shim → adk_agents (Phase 4.6)
+├── adk_agents/                 ← ADK web/run: deposit_pricing/agent.py → root_agent
 │   └── pyproject.toml
 ├── frontend/                       ← Phase 5 product UI (scaffold not started)
 ├── presentation/                   ← Phase 7 — Vite + React + Tailwind explainer (Vercel)
@@ -148,21 +149,21 @@ Deliverable: With LiteLLM up, smoke test passes; team can change model via LiteL
 
 ---
 
-### Phase 4 — Agent Orchestration (Week 2–3)
+### Phase 4 — Agent Orchestration (Week 2–3) ✅ **COMPLETE** (2026-03-28)
 **Goal:** Full agent chain end-to-end via API; **LLM calls use LiteLLM** (OpenAI-compatible), not direct Google key from the backend.
 
 Tasks:
-- [ ] Read `docs/session_context_architecture.md` before agent code (PricingContext, session rules)
-- [ ] Orchestrator Agent — routes request, coordinates flow, handles errors
-- [ ] Customer Insight Agent — calls PostgreSQL MCP, validates freshness (no LLM)
-- [ ] Policy Agent — calls filesystem MCP (no LLM)
-- [ ] Pricing Decision Agent — calls Pricing Calculator Tool, applies defaults (no LLM)
-- [ ] Compliance Agent — applies caps (always runs; no LLM)
-- [ ] Explainability Agent — **LLM via LiteLLM**: ADK `LiteLlm` (or project-approved client) with `base_url`/`api_key` from settings → Gemini (or other) as configured on LiteLLM; generates explanation + NBA
-- [ ] Wire all agents in orchestrator; **root agent model** reads from settings (`LLM_MODEL` + LiteLLM URL/key) — never hardcode
-- [ ] `adk web` / integration smoke: **LiteLLM must be running**; C001–C005 return correct tier + explanation
-- [ ] FastAPI: `POST /api/v1/pricing/recommend` (wraps ADK runner)
-- [ ] Return structured PricingResponse including trace
+- [x] Read `docs/session_context_architecture.md` before agent code (PricingContext, session rules) ✅ 2026-03-24
+- [x] Orchestrator Agent — `pricing_orchestrator` (`Agent` + `LiteLlm` from settings); delegates to `pricing_pipeline` ✅ 2026-03-24
+- [x] Customer Insight Agent — PostgreSQL via `queries`/pool, freshness (no LLM) ✅ 2026-03-24
+- [x] Policy Agent — policy JSON from disk (no LLM) ✅ 2026-03-24
+- [x] Pricing Decision Agent — pricing calculator tool, defaults (no LLM) ✅ 2026-03-24
+- [x] Compliance Agent — caps (always runs; no LLM) ✅ 2026-03-24
+- [x] Explainability Agent — **LLM via LiteLLM** (`litellm.acompletion` + summary) ✅ 2026-03-24
+- [x] Wire all agents in `SequentialAgent` `pricing_pipeline`; root **LiteLlm** from `LITELLM_*` + `LLM_MODEL` ✅ 2026-03-24
+- [x] `adk web` / integration smoke: **LiteLLM must be running**; C001–C005 tier + explanation — automated via `scripts/pricing_personas_smoke.py` (same pipeline as API); manual `adk web` still per README ✅ 2026-03-28
+- [x] FastAPI: `POST /api/v1/pricing/recommend` (runs same ordered logic as `pricing_pipeline`) ✅ 2026-03-28
+- [x] Return structured response including trace + `pricing_audit` on success ✅ 2026-03-28
 
 Deliverable: `curl POST /api/v1/pricing/recommend` → full JSON with trace, with LiteLLM in the loop for LLM steps
 

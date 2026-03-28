@@ -7,7 +7,7 @@
 
 This file is **maintained alongside code**, not written once. In the **same PR or Cursor session** as the code change, edit `docs/code_flow.md` when you touch any of:
 
-- `backend/agent.py`, orchestration, or agent **call order**
+- `backend/agent.py`, `backend/adk_agents/**/agent.py`, orchestration, or **call order**
 - Any `backend/app/agents/*` agent, logic, or tools
 - `backend/app/models/pricing_context.py` (fields or semantics)
 - `backend/app/main.py` or other **pricing-related HTTP** entrypoints
@@ -24,15 +24,25 @@ Update the **“What runs today vs planned”** table, **repo map**, **module ta
 
 | Layer | Path | Status |
 |-------|------|--------|
-| HTTP API | `backend/app/main.py` | **Live:** `GET /health` only |
-| Pricing recommend API | `POST /api/v1/pricing/recommend` | **Planned** (Phase 4.8): will invoke ADK / orchestrator |
-| ADK root agent | `backend/agent.py` → `root_agent` | **Planned** (Phase 4.6): composes sub-agents + `LiteLlm` |
-| Sub-agents | `backend/app/agents/*_agent.py` | **Live:** each agent is testable; wired by orchestrator when 4.6 lands |
+| HTTP API | `backend/app/main.py` | **Live:** `GET /health` + `POST /api/v1/pricing/recommend` |
+| Pricing recommend API | `app/api/v1/pricing.py` → `app/services/pricing_adk_runner.py` | **Live:** `POST …/recommend`; same ordered steps as `SequentialAgent` `pricing_pipeline` (logic helpers); see HTTP contract + ADK session note below |
+| ADK root agent | `adk_agents/deposit_pricing/agent.py` → lazy `root_agent`; shim `backend/agent.py` | **Live:** `Agent` (`LiteLlm`) + `SequentialAgent` `pricing_pipeline` |
+| Sub-agents | `backend/app/agents/*_agent.py` | **Live:** composed in order inside `build_pricing_pipeline()` |
 | Deterministic pricing | `backend/app/tools/pricing_calculator.py` | **Live:** pure functions |
 | DB access | `backend/app/db/queries.py` + `pool.py` | **Live:** asyncpg; only SQL location |
 | MCP (stdio servers) | `backend/app/mcp/postgres_mcp.py`, `filesystem_mcp.py` | **Live:** for MCP clients; **in-process agents call the same logic** via `queries` / `policy_files` |
 
-The **sequence diagrams below** show the **intended end-to-end pricing request** once the orchestrator and API exist. Until then, **pytest** drives each agent with a seeded `PricingContext` in session state (see `backend/tests/test_*_agent.py`).
+**HTTP contract (`POST /api/v1/pricing/recommend`):**
+
+- **200:** `PricingRecommendResponse` — pricing fields, `request_id`, `trace`, `next_best_action`. On success, **`log_audit_from_context`** appends **`pricing_audit`**; if the audit insert raises, the error is logged and the **200 response is still returned**.
+- **400:** `{ "error": "…", "code": "CUSTOMER_NOT_FOUND" }` or `{ …, "code": "POLICY_NOT_FOUND" }`.
+- **500:** `{ "error": "…", "code": "PRICING_PIPELINE_FAILED", "trace": … }` when `final_rate` is missing after the pipeline.
+
+**ADK `Runner` + `InMemorySessionService` note:** `BaseAgent` implementations update `ctx.session.state` in memory, but the in-memory session service **persists** state deltas from **events** (`event.actions.state_delta`). In-place mutations alone are **not** written back to the stored session, so `get_session()` after a `Runner` invocation can still show the **initial** `pricing_context`. The **FastAPI** path therefore calls the same logic the agents use (`run_customer_insight` → `run_policy_load` → `run_pricing_decision` → `run_compliance` → `run_explainability`) in `pricing_adk_runner.py`. **`adk web`** still uses `root_agent` + `SequentialAgent` for interactive orchestration.
+
+**LiteLLM / OpenAI-compatible:** `explainability_agent_logic` and ADK `LiteLlm` use **`custom_llm_provider="openai"`** when `LITELLM_BASE_URL` is set so calls hit `/v1/chat/completions` on the proxy (not provider-native `generateContent`). **`LLM_MODEL`** must match an id from the proxy’s model list (`GET <base>/models`); see `app/core/settings.py` for versioned `gemini-*.*` normalization.
+
+The **sequence diagram** below matches that runtime order (orchestrator omitted for the HTTP path).
 
 ---
 
@@ -40,9 +50,15 @@ The **sequence diagrams below** show the **intended end-to-end pricing request**
 
 ```
 backend/
-├── agent.py                    # ADK entry: root_agent (Phase 4.6)
+├── agent.py                    # Shim → adk_agents.deposit_pricing.agent.root_agent
+├── adk_agents/
+│   └── deposit_pricing/
+│       └── agent.py            # root_agent: LiteLlm orchestrator + SequentialAgent pipeline
 ├── app/
-│   ├── main.py                 # FastAPI app
+│   ├── main.py                 # FastAPI app + routers
+│   ├── api/v1/pricing.py       # POST /api/v1/pricing/recommend
+│   ├── services/
+│   │   └── pricing_adk_runner.py  # Ordered pipeline (same steps as ADK pricing_pipeline)
 │   ├── core/settings.py        # env: DATABASE_URL, LITELLM_*, LLM_MODEL, …
 │   ├── models/
 │   │   ├── pricing_context.py  # PricingContext + PRICING_CONTEXT_STATE_KEY
@@ -100,7 +116,8 @@ Source of truth for fields: `backend/app/models/pricing_context.py`.
 | `pricing_decision_logic.py` | Call calculator; merge pre-compliance pricing |
 | `compliance_agent_logic.py` | Apply caps to spread/rate; merge compliance result |
 | `explainability_summary.py` | Build **small** structured summary for LLM |
-| `explainability_agent_logic.py` | `litellm.acompletion` via LiteLLM OpenAI-compatible API |
+| `explainability_agent_logic.py` | `litellm.acompletion` → LiteLLM OpenAI-compatible API; `custom_llm_provider="openai"` when proxy base URL is set |
+| `app/core/settings.py` | Env loading; optional normalization of versioned bare `gemini-M.N-*` → `gemini/…` for LiteLLM routes |
 
 ---
 
@@ -110,12 +127,14 @@ Shows **who imports whom** for a single pricing request (simplified; tests may i
 
 ```mermaid
 flowchart TB
-  subgraph entry [Entry - planned]
+  subgraph entry [Entry]
     API[FastAPI POST recommend]
-    ROOT[agent.py root_agent]
+    RUN[pricing_adk_runner.run_pricing_adk]
+    ROOT[adk web: pricing_orchestrator + LiteLlm]
+    SEQ[SequentialAgent pricing_pipeline]
   end
 
-  subgraph agents [app.agents]
+  subgraph agents [app.agents logic / ADK agents]
     CI[CustomerInsightAgent]
     PA[PolicyAgent]
     PD[PricingDecisionAgent]
@@ -132,12 +151,19 @@ flowchart TB
     LLM[litellm / LiteLLM]
   end
 
-  API --> ROOT
-  ROOT --> CI
-  ROOT --> PA
-  ROOT --> PD
-  ROOT --> CA
-  ROOT --> EX
+  API --> RUN
+  RUN --> CI
+  RUN --> PA
+  RUN --> PD
+  RUN --> CA
+  RUN --> EX
+
+  ROOT --> SEQ
+  SEQ --> CI
+  SEQ --> PA
+  SEQ --> PD
+  SEQ --> CA
+  SEQ --> EX
 
   CI --> PC
   CI --> POOL
@@ -158,71 +184,71 @@ flowchart TB
 
 ---
 
-## 6. Mermaid — sequence: one pricing recommendation (target runtime)
+## 6. Mermaid — sequence: one pricing recommendation (HTTP path)
 
-Assumes **Phase 4.6–4.8** complete: client → API → orchestrator → agents. **LiteLLM** must be up for the explainability step.
+**LiteLLM** must be reachable for a successful explainability LLM call (otherwise `explainability_agent_logic` returns a fallback message). On success, the API also appends **`pricing_audit`** via `log_pricing_audit`.
 
 ```mermaid
 sequenceDiagram
   autonumber
   participant Client
   participant API as FastAPI
-  participant OR as root_agent
-  participant CI as CustomerInsightAgent
+  participant RUN as run_pricing_adk
+  participant CI as customer_insight_logic
   participant DB as PostgreSQL
-  participant PA as PolicyAgent
+  participant PA as policy_agent_logic
   participant FS as Policy JSON
-  participant PD as PricingDecisionAgent
+  participant PD as pricing_decision_logic
   participant CALC as pricing_calculator
-  participant CA as ComplianceAgent
-  participant EX as ExplainabilityAgent
+  participant CA as compliance_agent_logic
+  participant EX as explainability_agent_logic
   participant LLM as LiteLLM
+  participant AUD as log_pricing_audit
 
   Client->>API: POST /api/v1/pricing/recommend
-  API->>OR: run with session.state pricing_context
-
-  OR->>CI: _run_async_impl
+  API->>RUN: async pipeline
+  RUN->>CI: run_customer_insight
   CI->>DB: get_customer_signals_bundle (via pool / queries)
   DB-->>CI: customer + signals
-  CI-->>OR: update session.state PricingContext
+  CI-->>RUN: PricingContext
 
-  OR->>PA: _run_async_impl
+  RUN->>PA: run_policy_load
   PA->>FS: load_pricing_policy_file
   FS-->>PA: PricingPolicy JSON
-  PA-->>OR: update PricingContext policy + base_rate
+  PA-->>RUN: PricingContext
 
-  OR->>PD: _run_async_impl
+  RUN->>PD: run_pricing_decision
   PD->>CALC: handle_defaults + score + tier + pre-compliance
   CALC-->>PD: PreCompliancePricing
-  PD-->>OR: update score, tier, spread, reason_codes
+  PD-->>RUN: PricingContext
 
-  OR->>CA: _run_async_impl
+  RUN->>CA: run_compliance
   CA->>CALC: apply_caps (deterministic)
   CALC-->>CA: capped spread / final_rate fields
-  CA-->>OR: update final_rate, caps_applied
+  CA-->>RUN: PricingContext
 
-  OR->>EX: _run_async_impl
+  RUN->>EX: run_explainability
   EX->>LLM: acompletion (summary only)
   LLM-->>EX: explanation + NBA text
-  EX-->>OR: update explanation fields
+  EX-->>RUN: PricingContext
 
-  OR-->>API: final PricingContext / response shape
+  API->>AUD: log_pricing_audit (on success)
   API-->>Client: JSON + trace
 ```
 
-**Note:** `log_pricing_decision` / `pricing_audit` persistence may run in the orchestrator or a dedicated audit step — follow the implementation in `STATUS.md` task 4.8+ when merged.
+**`adk web` path:** `pricing_orchestrator` (LiteLLM) hands off to the same `SequentialAgent` sub-agents; order matches the diagram above.
 
 ---
 
 ## 7. How to trace execution in tests (today)
 
-Without the full API:
+1. **HTTP:** `backend/tests/test_pricing_recommend_api.py` (mocked pipeline + optional `RUN_PRICING_E2E=1` live call).
+2. **Per-agent:** `backend/tests/test_customer_insight.py`, `test_policy_agent.py`, `test_pricing_decision_agent.py`, `test_compliance_agent.py`, `test_explainability_agent.py` — `PricingContext` + logic or `_run_async_impl`.
+3. **Compliance mapping:** `backend/tests/test_compliance_caps_mapping.py` (`caps_trace_labels_to_flags` / API cap dict shape).
+4. **ADK root:** `backend/tests/test_root_agent.py` (pipeline wiring / lazy `root_agent` import surface).
+5. **Personas + LiteLLM:** `scripts/pricing_personas_smoke.py` (C001–C005 tier + non-empty explanation or fallback text).
 
-1. Open `backend/tests/test_customer_insight.py`, `test_policy_agent.py`, `test_pricing_decision_agent.py`, `test_compliance_agent.py`, `test_explainability_agent.py`.
-2. Each file builds or mocks `PricingContext`, sets `session.state[PRICING_CONTEXT_STATE_KEY]`, and runs one agent’s `_run_async_impl` (or logic helpers).
-3. Run: `cd backend && uv run pytest tests/test_*_agent.py -v`
-
-This is the **same logical order** as the sequence diagram, without HTTP and without `root_agent` composition until Phase 4.6.
+Run: `cd backend && uv run pytest tests/ -v`
 
 ---
 
