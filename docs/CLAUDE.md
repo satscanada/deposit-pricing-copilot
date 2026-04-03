@@ -18,11 +18,13 @@ Agents orchestrate. Tools calculate. Compliance always runs.
 
 ```
 docs/CLAUDE.md                          ← Full context (read this too)
+docs/quickstart.md                      ← Docker: start / stop / DB cleanup
 docs/use_case_a_v2.md                   ← Spec and requirements
 docs/DEVELOPMENT_PLAN.md                ← Phase plan and task list (through Phase 8)
 docs/code_flow.md                       ← Code execution map + Mermaid (onboarding)
 docs/presentation_site.md               ← Phase 7 — Vite/Tailwind explainer for Vercel
 presentation/                           ← Phase 7 app (scaffold when starting 7.1)
+frontend/                               ← Phase 5 product UI (Vite + shadcn; Docker nginx demo)
 backend/adk_agents/                     ← ADK root_agent (`adk web adk_agents`)
 backend/app/tools/pricing_calculator.py ← Deterministic tool (no LLM)
 backend/app/agents/                     ← All agents

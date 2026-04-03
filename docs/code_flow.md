@@ -24,6 +24,7 @@ Update the **“What runs today vs planned”** table, **repo map**, **module ta
 
 | Layer | Path | Status |
 |-------|------|--------|
+| Product UI | `frontend/` (Vite + shadcn; static build + nginx in Docker) | **Live:** `POST /api/v1/pricing/recommend` via same-origin `/api` (Vite dev proxy or nginx → `api:8000`) |
 | HTTP API | `backend/app/main.py` | **Live:** `GET /health` + `POST /api/v1/pricing/recommend` |
 | Pricing recommend API | `app/api/v1/pricing.py` → `app/services/pricing_adk_runner.py` | **Live:** `POST …/recommend`; same ordered steps as `SequentialAgent` `pricing_pipeline` (logic helpers); see HTTP contract + ADK session note below |
 | ADK root agent | `adk_agents/deposit_pricing/agent.py` → lazy `root_agent`; shim `backend/agent.py` | **Live:** `Agent` (`LiteLlm`) + `SequentialAgent` `pricing_pipeline` |
@@ -43,6 +44,11 @@ Update the **“What runs today vs planned”** table, **repo map**, **module ta
 **LiteLLM / OpenAI-compatible:** `explainability_agent_logic` and ADK `LiteLlm` use **`custom_llm_provider="openai"`** when `LITELLM_BASE_URL` is set so calls hit `/v1/chat/completions` on the proxy (not provider-native `generateContent`). **`LLM_MODEL`** must match an id from the proxy’s model list (`GET <base>/models`); see `app/core/settings.py` for versioned `gemini-*.*` normalization.
 
 The **sequence diagram** below matches that runtime order (orchestrator omitted for the HTTP path).
+
+**Browser → API paths:**
+
+- **Local dev:** `cd frontend && npm run dev` — Vite proxies `/api` to `127.0.0.1:8000` (`vite.config.ts`).
+- **Docker demo:** `docker compose --profile demo` — nginx in the `frontend` service proxies `/api` to the `api` service (`frontend/nginx.conf`). Run **`./scripts/docker_up.sh`** from the repo root (migrate + seed + up; loads **`.env`** via `docker compose --env-file`).
 
 ---
 
@@ -81,6 +87,23 @@ backend/
 │       ├── compliance_agent.py         + compliance_agent_logic.py + compliance_agent_tools.py
 │       └── explainability_agent.py     + explainability_* (LiteLLM acompletion)
 └── tests/                      # One file per agent / tool / MCP
+```
+
+**Frontend (product UI, Phase 5):**
+
+```
+frontend/
+├── src/
+│   ├── App.tsx                 # PricingInput / Output / TracePanel + API hook
+│   ├── api/recommend.ts        # postPricingRecommend → POST /api/v1/pricing/recommend
+│   ├── components/
+│   │   ├── PricingInput.tsx
+│   │   ├── PricingOutput.tsx
+│   │   ├── TracePanel.tsx
+│   │   └── ui/                 # shadcn primitives
+│   └── types/pricing.ts        # Payload + response types; DEMO_C005_ELITE_PAYLOAD
+├── Dockerfile                  # npm build → nginx (proxies /api → api:8000)
+└── nginx.conf
 ```
 
 **Naming pattern:** `*_agent.py` = ADK `BaseAgent` subclass; `*_logic.py` = deterministic merge into `PricingContext`; `*_tools.py` = `FunctionTool` wrappers where used.

@@ -6,6 +6,8 @@ Run from `backend/` (loads repo `.env` explicitly):
     cd backend && uv run --env-file ../.env python ../scripts/seed_db.py
 
 `DATABASE_URL` must target the Compose Postgres port (host **5433** in this repo).
+
+For the Docker full-stack demo, **`./scripts/docker_up.sh`** runs this script (with **`uv run --env-file ../.env`**) before starting the `demo` Compose profile.
 """
 
 from __future__ import annotations

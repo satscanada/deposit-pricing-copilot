@@ -30,6 +30,7 @@ deposit-pricing-copilot/
 │       ├── agents.mdc
 │       └── database.mdc
 ├── docs/
+│   ├── quickstart.md             ← Docker start / stop / cleanup
 │   ├── use_case_a_v2.md        ← Use case spec (source of truth)
 │   ├── DEVELOPMENT_PLAN.md     ← This file
 │   ├── CLAUDE.md               ← Claude Code context
@@ -59,7 +60,7 @@ deposit-pricing-copilot/
 │   ├── agent.py                    ← Shim → adk_agents (Phase 4.6)
 ├── adk_agents/                 ← ADK web/run: deposit_pricing/agent.py → root_agent
 │   └── pyproject.toml
-├── frontend/                       ← Phase 5 product UI (scaffold not started)
+├── frontend/                       ← Phase 5 product UI (Vite + shadcn; `Dockerfile` + nginx for compose demo)
 ├── presentation/                   ← Phase 7 — Vite + React + Tailwind explainer (Vercel)
 ├── scripts/
 │   ├── migrations/
@@ -67,11 +68,15 @@ deposit-pricing-copilot/
 │   ├── seed_db.py
 │   ├── db_teardown.sql
 │   ├── db_teardown.sh
+│   ├── docker_up.sh                ← Postgres → migrate → seed → `docker compose --profile demo up` (uses `.env`)
+│   ├── docker_stop.sh              ← `compose down` (demo profile)
+│   ├── docker_cleanup.sh           ← `db_teardown.sql` + `down` (optional `-v` volumes)
+│   ├── compose_demo.sh             ← Wrapper → `docker_up.sh`
 │   ├── run_api.sh
 │   ├── run_mcp_postgres.sh
 │   ├── run_mcp_filesystem.sh
 │   └── phase1_smoke.sh
-├── docker-compose.yml              ← Postgres; Phase 3A adds LiteLLM service (optional profile)
+├── docker-compose.yml              ← Postgres always; `demo` profile: API (`backend/Dockerfile`) + static UI
 ├── README.md
 ├── STATUS.md
 └── .env.example                    ← LITELLM_* + LLM model id (see Phase 3A)
@@ -169,18 +174,19 @@ Deliverable: `curl POST /api/v1/pricing/recommend` → full JSON with trace, wit
 
 ---
 
-### Phase 5 — Frontend (Week 3)
+### Phase 5 — Frontend (Week 3) ✅ **COMPLETE** (2026-03-28)
 **Goal:** Working UI with input, output, and trace panels. (Browser talks to **FastAPI only**; LLM still server-side via LiteLLM.)
 
 Tasks:
-- [ ] React + Vite + shadcn/ui setup
-- [ ] PricingInput component (customer, product, amount, tenor)
-- [ ] PricingOutput component (rate, tier badge, score breakdown, explanation)
-- [ ] TracePanel component (agent steps, MCP calls, timing)
-- [ ] Connect to backend API
-- [ ] Handle loading / error states
+- [x] React + Vite + shadcn/ui setup ✅ 2026-03-28
+- [x] PricingInput component (customer, product, amount, tenor) ✅ 2026-03-28
+- [x] PricingOutput component (rate, tier badge, score breakdown, explanation) ✅ 2026-03-28
+- [x] TracePanel component (agent steps, MCP calls, timing) ✅ 2026-03-28
+- [x] Connect to backend API ✅ 2026-03-28
+- [x] Handle loading / error states ✅ 2026-03-28
+- [x] E2E demo: C005 → ELITE + Docker Compose `demo` profile (`docker_up.sh` / `compose_demo.sh`) ✅ 2026-03-28
 
-Deliverable: UI end-to-end demo with trace visible
+Deliverable: UI end-to-end demo with trace visible; **`./scripts/docker_up.sh`** → http://localhost:8080
 
 ---
 

@@ -6,13 +6,13 @@
 > composer prompt is marked current — see **## After each phase ends** in `CURSOR_START.md`.
 
 ## Current Phase
-Phase 5 — Frontend (React + Vite + shadcn/ui)
+Phase 6 — Polish
 
 ## Active Task
-🔄 Task 5.1 — React + Vite + shadcn/ui scaffold
+🔄 Task 6.1 — Edge case audit (all reason codes exercised)
 
 ## Last Updated
-2026-03-28 [TOOL USED: Cursor] — **`README.md`** + **`docs/code_flow.md`** synced for Phase 4 handoff: status table (through Phase 4 ✅), pricing API contract (200/400/500, audit best-effort), `LLM_MODEL` ↔ `/v1/models`, curl example, ADK vs HTTP runner note; code_flow HTTP contract, LiteLLM `custom_llm_provider`, settings normalization, test index (+ `test_compliance_caps_mapping`, `test_root_agent`). **`.env.example`** model-list comment typo fixed.
+2026-03-28 [TOOL USED: Cursor] — **`scripts/docker_stop.sh`**, **`scripts/docker_cleanup.sh`** (teardown + `down`, optional `-v`); **`db_teardown.sh`** uses `--env-file .env` when present; **`docs/quickstart.md`** (run / stop / clean); README + `PROJECT_GUIDE` links.
 
 ---
 
@@ -66,16 +66,16 @@ Phase 5 — Frontend (React + Vite + shadcn/ui)
 - [x] 4.8 — FastAPI `POST /api/v1/pricing/recommend` + `PricingRecommendResponse` (trace, NBA) ✅ 2026-03-28
 - [x] 4.9 — `scripts/pricing_recommend_smoke.sh` + pytest (`test_pricing_recommend_api.py`; opt-in `RUN_PRICING_E2E=1`) ✅ 2026-03-28
 
-## Phase 5 — Frontend
+## Phase 5 — Frontend ✅ COMPLETE (2026-03-28)
 
 > API-only to browser; LLM remains backend → LiteLLM (same as Phase 4).
 
-- [ ] 5.1 — React + Vite + shadcn/ui scaffold
-- [ ] 5.2 — PricingInput component
-- [ ] 5.3 — PricingOutput component (rate, tier badge, score breakdown)
-- [ ] 5.4 — TracePanel component
-- [ ] 5.5 — Connect to backend API
-- [ ] 5.6 — End-to-end UI demo: C005 → ELITE tier ✓
+- [x] 5.1 — React + Vite + shadcn/ui scaffold ✅ 2026-03-28
+- [x] 5.2 — PricingInput component ✅ 2026-03-28
+- [x] 5.3 — PricingOutput component (rate, tier badge, score breakdown) ✅ 2026-03-28
+- [x] 5.4 — TracePanel component ✅ 2026-03-28
+- [x] 5.5 — Connect to backend API ✅ 2026-03-28
+- [x] 5.6 — End-to-end UI demo: C005 → ELITE tier + Docker Compose `demo` ✓ ✅ 2026-03-28
 
 ## Phase 6 — Polish
 
@@ -139,6 +139,10 @@ Phase 5 — Frontend (React + Vite + shadcn/ui)
 | 4.5 | 2026-03-24 | Cursor | `ExplainabilityAgent`, `generate_explanation` tool, `litellm` + `acompletion`, `explainability_summary`, `explainability_error_code`, `tests/test_explainability_agent.py` |
 | 4.6 | 2026-03-24 | Cursor | `adk_agents/deposit_pricing/agent.py` lazy `root_agent`, `Agent`+`LiteLlm`, `SequentialAgent` pipeline; `backend/agent.py` shim; `tests/test_root_agent.py`; README `adk web` |
 | 4.7–4.9 | 2026-03-28 | Cursor | `app/api/v1/pricing.py`, `app/services/pricing_adk_runner.py` (ordered logic = `pricing_pipeline`), `pricing_audit` on success; `scripts/pricing_personas_smoke.py`, `pricing_recommend_smoke.sh`; tests `test_pricing_recommend_api.py`, `test_compliance_caps_mapping.py`; LiteLLM proxy: `custom_llm_provider=openai`, `LLM_MODEL` vs `/v1/models` |
+| 5.1 | 2026-03-28 | Cursor | `frontend/`: Vite+React+TS, Tailwind v4, shadcn init, proxy `/api`, README |
+| 5.2 | 2026-03-28 | Cursor | `PricingInput`, `types/pricing.ts`, shadcn card/input/label |
+| 5.3–5.5 | 2026-03-28 | Cursor | `PricingOutput`, `TracePanel`, `api/recommend.ts`, format/tier-badge utils, App wire + loading/errors |
+| 5.6 | 2026-03-28 | Cursor | C005 ELITE demo UI; compose `demo` profile; Dockerfiles; `compose_demo.sh`; docs rollover Phase 6 |
 | 6.5 | 2026-03-24 | Cursor | `docs/code_flow.md` — backend map, `PricingContext` write order, Mermaid flowchart + sequence (target E2E), test tracing notes |
 
 ---

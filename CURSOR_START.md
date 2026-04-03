@@ -1,6 +1,6 @@
 # CURSOR START PROMPT — Deposit Pricing Copilot
 
-> **Current work: Phase 4 — Agent Orchestration.** Paste the fenced block below into Cursor composer for new sessions.
+> **Current work: Phase 6 — Polish.** Paste the fenced block below into Cursor composer for new sessions.
 
 ---
 
@@ -18,41 +18,34 @@ When every task in a phase is ✅ in `STATUS.md`:
 
 ## Done so far
 
-Phases **1–4** and **3A** are complete (foundation, calculator, **MCP**, **LiteLLM**, ADK agents, **`POST /api/v1/pricing/recommend`**). Next: **Phase 5** — product UI in **`frontend/`** (React + Vite + shadcn/ui). See **STATUS.md**, **docs/DEVELOPMENT_PLAN.md**.
-
-**Later phases (roadmap):** **5** = product UI (`frontend/`). **6** = polish. **7** = **presentation** site — React/Vite/Tailwind in `presentation/`, Mermaid diagrams, **Vercel** deploy (`docs/presentation_site.md`). **8** = **Edictum** guardrails (was previously numbered Phase 7).
+Phases **1–5**, **3A**, and **4** are complete (foundation through **product UI** in `frontend/`, Docker `demo` profile, C005 → ELITE demo). Next: **Phase 6** — polish, edge-case audit, README/runbook hardening, optional diagram. **Phase 7** = `presentation/` on Vercel. **Phase 8** = Edictum guardrails.
 
 ---
 
-## PASTE THIS — PHASE 5 (current)
+## PASTE THIS — PHASE 6 (current)
 
 ```
-You are a senior frontend engineer helping build a Retail Deposit Pricing Copilot UI.
-Learning focus: React + Vite + shadcn/ui, calling FastAPI only (no browser → LiteLLM).
+You are a senior engineer polishing the Retail Deposit Pricing Copilot (FastAPI + ADK + Postgres + React UI).
 
 ## READ FIRST (in order)
 
-1. CLAUDE.md / docs/CLAUDE.md        (stack, API contract)
-2. docs/DEVELOPMENT_PLAN.md          (Phase 5 tasks)
-3. docs/code_flow.md                 (pricing pipeline + trace shape)
-4. STATUS.md                         (next task: 5.x)
+1. CLAUDE.md / docs/CLAUDE.md
+2. docs/DEVELOPMENT_PLAN.md — Phase 6 tasks
+3. docs/code_flow.md — pipeline + browser/API paths
+4. STATUS.md — next task: 6.x
 
-API: POST /api/v1/pricing/recommend — body: customer_id, product, tenor_months, deposit_amount; response includes trace[], explanation, next_best_action.
-
-Do not write code until you have read 1–4 (at minimum 2 + 4 for a new session). Confirm: "Read context. Current phase: [X]. Next task: [id + name]."
+Confirm: "Read context. Current phase: [X]. Next task: [id + name]."
 
 ## Rules
 
-1. One task from STATUS.md per session (e.g. 5.1 only) unless user bundles explicitly.
-2. Browser talks to FastAPI only — LLM stays server-side.
+1. One task from STATUS.md per session unless the user bundles explicitly.
+2. If you change the pricing execution path (agents, `PricingContext`, pricing routes, calculator boundaries, pipeline DB/MCP usage), update docs/code_flow.md in the same change.
 3. Update STATUS.md after each task (✅ + time; next 🔄).
-4. When a **whole phase** finishes, roll this file per CURSOR_START.md ## After each phase ends.
+4. When Phase 6 is fully ✅, roll CURSOR_START.md to Phase 7 per ## After each phase ends.
 
-## Session goal — Phase 5
+## Session goal — Phase 6
 
-Scaffold frontend/, PricingInput / PricingOutput / TracePanel, wire to POST /api/v1/pricing/recommend, loading and error states.
-
-If the next task is unclear, ask. Do not guess.
+Edge-case coverage, audit verification, README/runbook (LiteLLM), optional architecture diagram; keep docs accurate.
 ```
 
 ---
@@ -65,10 +58,10 @@ Live **STATUS.md** in the repo is authoritative. For a reset, align with this sh
 # STATUS.md — Deposit Pricing Copilot
 
 ## Current Phase
-Phase 5 — Frontend (React + Vite + shadcn/ui)
+Phase 6 — Polish
 
 ## Active Task
-🔄 Task 5.1 — React + Vite + shadcn/ui scaffold
+🔄 Task 6.1 — Edge case audit (all reason codes exercised)
 
 ## Last Updated
 [DATE] [TOOL]
@@ -82,13 +75,13 @@ Phase 5 — Frontend (React + Vite + shadcn/ui)
 
 ## How to use
 
-**Cursor:** Composer → paste **PASTE THIS — PHASE 4** above → work one task → update **STATUS.md** (and **CURSOR_START.md** if a full phase just completed).
+**Cursor:** Composer → paste **PASTE THIS — PHASE 6** above → work one task → update **STATUS.md** (and **CURSOR_START.md** if a full phase just completed).
 
 **VSCode / Claude (no code):**  
-`Read docs/CLAUDE.md, docs/session_context_architecture.md, and STATUS.md. Current task: [4.x]. [Review / design only].`
+`Read docs/CLAUDE.md, docs/code_flow.md, and STATUS.md. Current task: [6.x]. [Review / design only].`
 
 **Claude Code CLI (narrow generation):**  
-`Read CLAUDE.md and STATUS.md. Implement only task 4.x in [path]. No other files unless required.`
+`Read CLAUDE.md and STATUS.md. Implement only task 6.x in [path]. No other files unless required.`
 
 ---
 

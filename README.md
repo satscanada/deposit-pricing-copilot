@@ -16,9 +16,9 @@ Learning project: **AI agent orchestration**, **MCP tools**, and **deterministic
 | **Phase 3 — MCP servers** | ✅ Complete |
 | **Phase 3A — LiteLLM gateway** | ✅ Complete |
 | **Phase 4 — ADK agents + `adk web` + pricing HTTP API** | ✅ Complete (`POST /api/v1/pricing/recommend`, persona + curl smokes) |
-| **Phase 5 — Frontend (React + Vite + shadcn)** | 🔄 Next — see `STATUS.md` |
+| **Phase 5 — Frontend (React + Vite + shadcn)** | ✅ Complete — product UI + Docker `demo` profile; see § Product UI below |
 
-Authoritative task list: **`STATUS.md`**. Engineering plan: **`docs/DEVELOPMENT_PLAN.md`**. Code execution map: **`docs/code_flow.md`**. Onboarding: **`PROJECT_GUIDE.md`**. **LiteLLM:** [`docs/litellm_setup.md`](docs/litellm_setup.md).
+Authoritative task list: **`STATUS.md`**. Engineering plan: **`docs/DEVELOPMENT_PLAN.md`**. Code execution map: **`docs/code_flow.md`**. Onboarding: **`PROJECT_GUIDE.md`**. **Docker run/stop/clean:** [`docs/quickstart.md`](docs/quickstart.md). **LiteLLM:** [`docs/litellm_setup.md`](docs/litellm_setup.md).
 
 ---
 
@@ -26,7 +26,8 @@ Authoritative task list: **`STATUS.md`**. Engineering plan: **`docs/DEVELOPMENT_
 
 - Python **3.12+**
 - [**uv**](https://docs.astral.sh/uv/) package manager
-- **Docker** (for PostgreSQL)
+- **Docker** (PostgreSQL; optional full-stack demo via Compose `demo` profile)
+- **Node.js 22+** and **npm** (for `frontend/` local dev only — not required if you only use Docker for the UI)
 
 ---
 
@@ -120,6 +121,29 @@ Authoritative task list: **`STATUS.md`**. Engineering plan: **`docs/DEVELOPMENT_
 
    Open the UI, select the **`deposit_pricing`** app. The root agent (`pricing_orchestrator`) uses **LiteLLM** (`LiteLlm` with OpenAI-compatible provider when `LITELLM_BASE_URL` is set); the deterministic chain runs inside **`pricing_pipeline`** (`SequentialAgent`). The **HTTP API** does not use ADK `Runner` for persistence reasons — it calls the same ordered logic as the pipeline in-process (`pricing_adk_runner`); see **`docs/code_flow.md`**.
 
+9. **Product UI (Phase 5)** — React + Vite + shadcn (`frontend/`)
+
+   With **Postgres seeded** and **FastAPI** on port **8000** (and **LiteLLM** for explanations):
+
+   ```bash
+   cd frontend && npm install && npm run dev
+   ```
+
+   Open the printed dev URL (Vite proxies `/api` → `http://127.0.0.1:8000`). The form defaults to persona **C005**; submit or use **Run C005 → ELITE (one click)** — seeded data should return **ELITE** tier (Phase 5.6 smoke). See **`frontend/README.md`**.
+
+10. **Full stack in Docker (optional)** — Postgres + API + static UI
+
+    From repo root (requires **uv** on the host for the seed step):
+
+    ```bash
+    ./scripts/docker_up.sh
+    ```
+
+    - **UI:** [http://localhost:8080](http://localhost:8080) (nginx → `api:8000` for `/api/...`)
+    - **API:** [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
+
+    Compose file: **`docker compose --profile demo`** starts services `api` and `frontend` (see `docker-compose.yml`). **LiteLLM on the host:** in `.env`, point `LITELLM_BASE_URL` at `http://host.docker.internal:4000/v1` (Linux: `extra_hosts` is set for `host.docker.internal` on the API service). Plain `http://127.0.0.1:4000` **does not** work from inside the API container.
+
 ---
 
 ## Useful scripts
@@ -132,6 +156,10 @@ Authoritative task list: **`STATUS.md`**. Engineering plan: **`docs/DEVELOPMENT_
 | `scripts/litellm_smoke.sh` | After LiteLLM is up: test `/v1/chat/completions` using `.env`; optional `LITELLM_SMOKE_MAX_TOKENS` (default 512) |
 | `scripts/pricing_personas_smoke.py` | Phase 4.7: C001–C005 tier + explanation (run from `backend/` with `uv run --env-file ../.env python ../scripts/pricing_personas_smoke.py`) |
 | `scripts/pricing_recommend_smoke.sh` | Phase 4.9: `curl` `POST /api/v1/pricing/recommend` for C004 (needs uvicorn; override `PRICING_API_BASE_URL` if needed) |
+| `scripts/docker_up.sh` | Docker: Postgres → migration → seed → `demo` profile (UI :8080, API :8000); uses repo **`.env`** for Compose (`--env-file`) and seeding. `--postgres-only` skips API/UI. |
+| `scripts/docker_stop.sh` | `docker compose --profile demo down` (optional args, e.g. `-v` to remove volumes). |
+| `scripts/docker_cleanup.sh` | Runs `db_teardown.sql` if Postgres is up, then `down` (pass `-v` for full volume wipe). |
+| `scripts/compose_demo.sh` | Same as `docker_up.sh` (wrapper) |
 | `scripts/phase1_smoke.sh` | Compose up → schema if needed → seed → uvicorn → `curl /health` |
 | `scripts/db_teardown.sh` | Drop app tables (then re-run migration SQL) |
 
@@ -142,7 +170,8 @@ Authoritative task list: **`STATUS.md`**. Engineering plan: **`docs/DEVELOPMENT_
 - `backend/app/` — FastAPI app, settings, Pydantic models, `mcp/` (stdio MCP servers), `db/queries.py`, `agents/`  
 - `backend/adk_agents/` — ADK `adk web` entry (`deposit_pricing/agent.py` → `root_agent`)  
 - `backend/config/` — `pricing_policy_TD_1Y.json`  
-- `scripts/` — migrations, seed, smoke, API runner  
+- `frontend/` — Product UI (Vite, shadcn); production build served by nginx in Compose `demo` profile  
+- `scripts/` — migrations, seed, smoke, API runner, `docker_up.sh`  
 - `docs/` — spec, development plan, architecture  
 
 ---

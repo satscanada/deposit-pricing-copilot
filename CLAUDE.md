@@ -184,9 +184,11 @@ Score maps to tier → tier maps to spread (defined in policy JSON).
 |---|---|
 | Use case spec | `docs/use_case_a_v2.md` |
 | Dev plan | `docs/DEVELOPMENT_PLAN.md` |
+| Docker quickstart | `docs/quickstart.md` |
 | Presentation spec (Phase 7) | `docs/presentation_site.md` |
 | Code flow (developers) | `docs/code_flow.md` |
 | Pricing policy | `backend/config/pricing_policy_TD_1Y.json` |
+| Product UI | `frontend/` (`POST /api/v1/pricing/recommend` via Vite proxy or nginx in Docker) |
 | Deterministic tool | `backend/app/tools/pricing_calculator.py` |
 | Agents | `backend/app/agents/` |
 | MCP servers | `backend/app/mcp/` |
@@ -225,6 +227,11 @@ uv run --env-file ../.env uvicorn app.main:app --reload
 
 # ADK Web (Phase 4): LiteLLM up + .env
 # uv run --env-file ../.env adk web adk_agents
+
+# Product UI (Phase 5): from repo root, API on :8000
+# cd frontend && npm install && npm run dev
+
+# Full stack Docker demo: ./scripts/docker_up.sh → UI http://localhost:8080
 
 uv run pytest
 ```

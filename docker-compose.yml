@@ -18,5 +18,41 @@ services:
       timeout: 5s
       retries: 5
 
+  # Full-stack demo (Phase 5.6): API + static UI. Start with:
+  #   docker compose --profile demo up -d --build
+  # Then migrate + seed from the host (see README / scripts/docker_up.sh).
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    profiles: ["demo"]
+    container_name: pricing-copilot-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://pricing_user:pricing_pass@postgres:5432/pricing_copilot
+      PRICING_POLICY_DIR: ./config
+      LITELLM_BASE_URL: ${LITELLM_BASE_URL:-}
+      LITELLM_API_KEY: ${LITELLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    profiles: ["demo"]
+    container_name: pricing-copilot-frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
 volumes:
   postgres_data:

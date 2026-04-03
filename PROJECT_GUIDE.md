@@ -25,6 +25,7 @@ deposit-pricing-copilot/
 ├── STATUS.md                  ← Live task tracker (committed; update every session)
 │
 ├── docs/
+│   ├── quickstart.md              ← Docker: start / stop / DB cleanup (see scripts/docker_*.sh)
 │   ├── use_case_a_v2.md           ← Business spec and requirements (source of truth)
 │   ├── DEVELOPMENT_PLAN.md        ← Phase plan, repo structure, design rules (Phases 1–8)
 │   ├── code_flow.md               ← Developer code walkthrough + Mermaid (Phase 6.5)
@@ -35,7 +36,7 @@ deposit-pricing-copilot/
 │   └── guardrails_edictum.md      ← Guardrails intro (Edictum → Phase 8)
 │
 ├── presentation/                  ← Phase 7 — React/Vite/Tailwind explainer (Vercel)
-├── frontend/                      ← Phase 5 — product UI (not started)
+├── frontend/                      ← Phase 5 — product UI (Vite + shadcn; Docker + nginx in compose `demo`)
 │
 └── .cursor/rules/
     ├── general.mdc            ← Always-on coding rules
@@ -57,9 +58,9 @@ deposit-pricing-copilot/
 ---
 
 ### `README.md`
-**What:** Human-facing quick start — clone URL, prerequisites, `.env`, Docker, seed, run API, pytest, script table.
+**What:** Human-facing quick start — clone URL, prerequisites, `.env`, Docker, seed, run API, **product UI** (`frontend/`), optional **`./scripts/docker_up.sh`**, pytest, script table.
 **When to read:** Before first local run. When sharing the repo (GitHub landing page).
-**Key contents:** Phase 1 complete; **Phase 2** is next; points to `STATUS.md` and `docs/DEVELOPMENT_PLAN.md`.
+**Key contents:** Phases **1–5** complete; **Phase 6** polish next; points to `STATUS.md` and `docs/DEVELOPMENT_PLAN.md`.
 
 ---
 
