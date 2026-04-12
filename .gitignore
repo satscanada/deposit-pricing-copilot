@@ -44,3 +44,7 @@ pnpm-debug.log*
 *.swp
 *.swo
 *.bak
+
+# Markdown
+*.md
+!README.md
