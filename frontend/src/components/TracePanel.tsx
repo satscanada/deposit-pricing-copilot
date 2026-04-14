@@ -41,8 +41,10 @@ export function TracePanel({
           Agent steps, tool/MCP hints, and timings for this request.
         </CardDescription>
       </CardHeader>
-      <CardContent className="pt-0">
-        <ScrollArea className="max-h-80 pr-3">
+      <CardContent className="min-h-0 pt-0">
+        {/* Root must have a definite height: ScrollArea viewport is h-full, so max-h-* alone
+            does not create a scroll box. Cap height + min-h-0 so flex layouts can shrink. */}
+        <ScrollArea className="h-[min(32rem,75vh)] w-full pr-3">
           <ol className="space-y-3">
             {trace.map((entry, index) => {
               const agent = String(entry.agent ?? 'unknown')

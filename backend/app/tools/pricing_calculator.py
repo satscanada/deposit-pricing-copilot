@@ -230,6 +230,9 @@ def compute_pricing(
     capped_spread, caps_applied = apply_caps(
         pre.tier_spread, customer.customer_segment, policy
     )
+    # PricingResponse expects dict[str, object]; bool values are valid objects,
+    # but dict is invariant, so convert to the wider value type explicitly.
+    caps_applied_obj: dict[str, object] = dict(caps_applied)
 
     final_rate = policy.base_rate + capped_spread
 
@@ -245,6 +248,6 @@ def compute_pricing(
         final_rate=final_rate,
         score_breakdown=pre.score_breakdown,
         reason_codes=pre.reason_codes,
-        caps_applied=caps_applied,
+        caps_applied=caps_applied_obj,
         explanation=None,
     )

@@ -1,6 +1,7 @@
 # Code flow — Deposit Pricing Copilot
 
 > **Audience:** Developers who want to **read the codebase** in execution order, not business stakeholders.
+> **Narrative walkthrough (UI → C005 recommendation):** [`codeflow.md`](codeflow.md).
 > **Companion:** [`session_context_architecture.md`](session_context_architecture.md) (why `PricingContext` and session state exist).
 
 ## When to update this document (required)

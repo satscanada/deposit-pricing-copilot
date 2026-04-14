@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 
-import { AlertCircle, CheckCircle2 } from 'lucide-react'
+import { AlertCircle, CheckCircle2, RotateCcw } from 'lucide-react'
 
 import { postPricingRecommend } from '@/api/recommend'
 import { PricingInput } from '@/components/PricingInput'
@@ -10,7 +10,9 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   DEMO_C005_ELITE_PAYLOAD,
+  SEED_CUSTOMERS,
   type ApiPricingError,
+  pricingPayloadForCustomer,
   type PricingRecommendPayload,
   type PricingRecommendResponse,
 } from '@/types/pricing'
@@ -63,6 +65,15 @@ function App() {
     [],
   )
 
+  const handleClearUi = useCallback(() => {
+    abortRef.current?.abort()
+    abortRef.current = null
+    setResult(null)
+    setError(null)
+    setLoading(false)
+    setFormKey((k) => k + 1)
+  }, [])
+
   const traceToShow = result?.trace ?? error?.trace ?? []
 
   const demoCheckPassed =
@@ -72,20 +83,32 @@ function App() {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 p-6 pb-16">
-      <header className="space-y-2 text-center lg:text-left">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Deposit Pricing Copilot
-        </h1>
-        <p className="text-muted-foreground text-sm max-w-xl">
-          The form defaults to seeded persona{' '}
-          <strong className="text-foreground font-medium">C005</strong> (weighted
-          score → <strong className="text-foreground font-medium">ELITE</strong>
-          ). Calls{' '}
+      <header className="space-y-4 text-center lg:text-left">
+        <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Deposit Pricing Copilot
+          </h1>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="gap-1.5"
+            onClick={handleClearUi}
+            title="Abort any in-flight request, clear results and trace, reset the form to C005 defaults"
+          >
+            <RotateCcw className="size-4" aria-hidden />
+            Clear UI
+          </Button>
+        </div>
+        <p className="text-muted-foreground text-sm max-w-2xl">
+          Seeded personas <strong className="text-foreground font-medium">C001–C005</strong>{' '}
+          (see <code className="text-xs">scripts/seed_db.py</code>) are available in the
+          customer dropdown. Default is <strong className="text-foreground font-medium">C005</strong>{' '}
+          for the Phase 5.6 ELITE demo. Requests use{' '}
           <code className="text-foreground rounded bg-muted px-1 py-0.5 font-mono text-xs">
             POST /api/v1/pricing/recommend
           </code>{' '}
-          — same-origin in Docker (nginx → API) or Vite dev proxy to port 8000.
-          LiteLLM stays server-side for explanations.
+          — Docker nginx → API or Vite proxy to :8000. LiteLLM stays server-side for explanations.
         </p>
       </header>
 
@@ -99,23 +122,40 @@ function App() {
             submitLabel={loading ? 'Running…' : 'Get recommendation'}
             className="max-w-md lg:max-w-none"
           />
-          <div className="flex w-full max-w-md flex-col gap-2 lg:max-w-none sm:flex-row sm:flex-wrap">
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={loading}
-              onClick={() => void handleRecommend(DEMO_C005_ELITE_PAYLOAD)}
-            >
-              Run C005 → ELITE (one click)
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={loading}
-              onClick={() => setFormKey((k) => k + 1)}
-            >
-              Reset form to C005 defaults
-            </Button>
+          <div className="flex w-full max-w-md flex-col gap-3 lg:max-w-none">
+            <div>
+              <p className="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase">
+                Quick run (same product / tenor / deposit)
+              </p>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+                {SEED_CUSTOMERS.map(({ id, short }) => (
+                  <Button
+                    key={id}
+                    type="button"
+                    variant={id === 'C005' ? 'secondary' : 'outline'}
+                    size="sm"
+                    className="h-auto min-h-9 flex-col gap-0.5 py-2 text-center"
+                    disabled={loading}
+                    onClick={() => void handleRecommend(pricingPayloadForCustomer(id))}
+                  >
+                    <span className="font-mono text-xs font-semibold">{id}</span>
+                    <span className="text-muted-foreground max-w-full truncate text-[10px] leading-tight font-normal">
+                      {short}
+                    </span>
+                  </Button>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={loading}
+                onClick={() => void handleRecommend(DEMO_C005_ELITE_PAYLOAD)}
+              >
+                Demo: C005 → ELITE (one click)
+              </Button>
+            </div>
           </div>
         </div>
 

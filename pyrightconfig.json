@@ -1,0 +1,7 @@
+{
+  "include": ["backend", "scripts"],
+  "exclude": ["**/node_modules", "**/.venv", "presentation", "frontend"],
+  "venvPath": "backend",
+  "venv": ".venv",
+  "pythonVersion": "3.12"
+}

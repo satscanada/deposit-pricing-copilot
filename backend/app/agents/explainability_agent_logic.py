@@ -85,8 +85,16 @@ async def _call_litellm_explanation(
         completion_kwargs["custom_llm_provider"] = "openai"
 
     resp = await acompletion(**completion_kwargs)
-    choice = resp.choices[0]
-    content = choice.message.content
+    # LiteLLM typing may return ``CustomStreamWrapper | ...``; guard for non-stream
+    # chat completion shape before dereferencing ``choices``.
+    choices = getattr(resp, "choices", None)
+    if not isinstance(choices, list) or not choices:
+        return (
+            '{"explanation": "No choices from model response.", '
+            '"next_best_action": "Retry or check LiteLLM logs."}'
+        )
+    message = getattr(choices[0], "message", None)
+    content = getattr(message, "content", None) if message is not None else None
     if not content:
         return (
             '{"explanation": "No content from model.", '

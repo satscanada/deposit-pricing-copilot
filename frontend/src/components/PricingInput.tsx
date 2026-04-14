@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useMemo, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -16,10 +16,21 @@ import {
   DEFAULT_PRICING_PRODUCT,
   PRICING_PRODUCT_OPTIONS,
   type PricingRecommendPayload,
-  SEED_CUSTOMER_IDS,
+  SEED_CUSTOMERS,
+  type SeedCustomerId,
   TENOR_MONTHS_MAX,
   TENOR_MONTHS_MIN,
 } from '@/types/pricing'
+
+const OTHER_CUSTOMER_VALUE = '__other__' as const
+
+const SEED_ID_SET: ReadonlySet<string> = new Set(
+  SEED_CUSTOMERS.map((c) => c.id),
+)
+
+function isSeedCustomerId(id: string): id is SeedCustomerId {
+  return SEED_ID_SET.has(id)
+}
 
 const INPUT_SELECT_CLASS =
   'h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40'
@@ -101,9 +112,22 @@ export function PricingInput({
   submitLabel = 'Get recommendation',
   className,
 }: PricingInputProps) {
-  const [customerId, setCustomerId] = useState(
-    () => defaultValues?.customer_id ?? 'C001',
+  const initialCustomer = defaultValues?.customer_id ?? 'C005'
+  const [customerSelect, setCustomerSelect] = useState<
+    SeedCustomerId | typeof OTHER_CUSTOMER_VALUE
+  >(() =>
+    isSeedCustomerId(initialCustomer) ? initialCustomer : OTHER_CUSTOMER_VALUE,
   )
+  const [customCustomerId, setCustomCustomerId] = useState(() =>
+    isSeedCustomerId(initialCustomer) ? '' : initialCustomer,
+  )
+
+  const customerId = useMemo(() => {
+    if (customerSelect === OTHER_CUSTOMER_VALUE) {
+      return customCustomerId
+    }
+    return customerSelect
+  }, [customerSelect, customCustomerId])
   const [product, setProduct] = useState(
     () => defaultValues?.product ?? DEFAULT_PRICING_PRODUCT,
   )
@@ -132,32 +156,60 @@ export function PricingInput({
       <CardHeader>
         <CardTitle>Pricing request</CardTitle>
         <CardDescription>
-          Customer, product, tenor, and deposit amount sent to the pricing API.
+          Pick a seeded persona (C001–C005) or another customer ID, then submit
+          to the pricing API.
         </CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit} noValidate>
         <CardContent className="space-y-4">
           <div className="group space-y-2">
-            <Label htmlFor="pricing-customer-id">Customer ID</Label>
-            <Input
-              id="pricing-customer-id"
-              name="customer_id"
-              autoComplete="off"
-              maxLength={64}
-              value={customerId}
-              onChange={(e) => setCustomerId(e.target.value)}
+            <Label htmlFor="pricing-customer-select">Customer</Label>
+            <select
+              id="pricing-customer-select"
+              name="customer_preset"
+              value={customerSelect}
+              onChange={(e) => {
+                const v = e.target.value
+                if (v === OTHER_CUSTOMER_VALUE) {
+                  setCustomerSelect(OTHER_CUSTOMER_VALUE)
+                  return
+                }
+                if (isSeedCustomerId(v)) {
+                  setCustomerSelect(v)
+                  setCustomCustomerId('')
+                }
+              }}
               disabled={disabled}
-              aria-invalid={Boolean(errors.customer_id)}
-              aria-describedby={
-                errors.customer_id ? 'pricing-customer-id-error' : undefined
-              }
-              list="pricing-customer-suggestions"
-            />
-            <datalist id="pricing-customer-suggestions">
-              {SEED_CUSTOMER_IDS.map((id) => (
-                <option key={id} value={id} />
+              className={INPUT_SELECT_CLASS}
+            >
+              {SEED_CUSTOMERS.map(({ id, short, detail }) => (
+                <option key={id} value={id}>
+                  {id} — {short} ({detail})
+                </option>
               ))}
-            </datalist>
+              <option value={OTHER_CUSTOMER_VALUE}>Other… (type customer ID)</option>
+            </select>
+            {customerSelect === OTHER_CUSTOMER_VALUE ? (
+              <div className="space-y-1.5 pt-1">
+                <Label htmlFor="pricing-customer-id" className="text-muted-foreground text-xs">
+                  Custom customer ID
+                </Label>
+                <Input
+                  id="pricing-customer-id"
+                  name="customer_id"
+                  autoComplete="off"
+                  maxLength={64}
+                  placeholder="e.g. C006 or bank-internal id"
+                  value={customCustomerId}
+                  onChange={(e) => setCustomCustomerId(e.target.value)}
+                  disabled={disabled}
+                  aria-invalid={Boolean(errors.customer_id)}
+                  aria-describedby={
+                    errors.customer_id ? 'pricing-customer-id-error' : undefined
+                  }
+                />
+              </div>
+            ) : null}
             {errors.customer_id ? (
               <p
                 id="pricing-customer-id-error"

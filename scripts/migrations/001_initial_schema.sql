@@ -1,8 +1,9 @@
 -- Initial schema for Retail Deposit Pricing Copilot (Use Case A v2).
--- Apply to an empty database (e.g. fresh Docker volume).
+-- Safe to re-run: skips tables that already exist (IF NOT EXISTS).
+-- Prefer a fresh DB for first-time setup; re-runs do not alter existing table definitions.
 
 -- customers
-CREATE TABLE customers (
+CREATE TABLE IF NOT EXISTS customers (
   customer_id VARCHAR PRIMARY KEY,
   customer_segment VARCHAR NOT NULL DEFAULT 'STANDARD',
   tenure_months INTEGER NOT NULL DEFAULT 0,
@@ -10,7 +11,7 @@ CREATE TABLE customers (
 );
 
 -- customer_signals (refreshed periodically)
-CREATE TABLE customer_signals (
+CREATE TABLE IF NOT EXISTS customer_signals (
   customer_id VARCHAR NOT NULL REFERENCES customers (customer_id),
   avg_monthly_balance NUMERIC(15, 2) DEFAULT 0,
   local_transfer_count INTEGER DEFAULT 0,
@@ -24,7 +25,7 @@ CREATE TABLE customer_signals (
 );
 
 -- pricing_audit (immutable append-only log; no FK so rows survive customer removal)
-CREATE TABLE pricing_audit (
+CREATE TABLE IF NOT EXISTS pricing_audit (
   id SERIAL PRIMARY KEY,
   customer_id VARCHAR,
   product VARCHAR,

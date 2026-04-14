@@ -1,0 +1,150 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "Deposit Pricing Copilot — Pricing API",
+    "description": "POST /api/v1/pricing/recommend with one request per seeded customer (C001–C005).\n\nSet collection variable `baseUrl` (e.g. http://127.0.0.1:8000 for local API, or your Docker/nginx origin). Same product/tenor/deposit across personas for comparable runs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": "Liveness probe (no DB check)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pricing recommend (by customer)",
+      "item": [
+        {
+          "name": "Recommend — C001 (new / short tenure)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"C001\",\n  \"product\": \"TD_1Y\",\n  \"tenor_months\": 12,\n  \"deposit_amount\": 100000\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/pricing/recommend",
+            "description": "Seeded persona C001 — see scripts/seed_db.py"
+          },
+          "response": []
+        },
+        {
+          "name": "Recommend — C002 (basic saver)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"C002\",\n  \"product\": \"TD_1Y\",\n  \"tenor_months\": 12,\n  \"deposit_amount\": 100000\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/pricing/recommend",
+            "description": "Seeded persona C002 — see scripts/seed_db.py"
+          },
+          "response": []
+        },
+        {
+          "name": "Recommend — C003 (active transactor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"C003\",\n  \"product\": \"TD_1Y\",\n  \"tenor_months\": 12,\n  \"deposit_amount\": 100000\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/pricing/recommend",
+            "description": "Seeded persona C003 — see scripts/seed_db.py"
+          },
+          "response": []
+        },
+        {
+          "name": "Recommend — C004 (high value)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"C004\",\n  \"product\": \"TD_1Y\",\n  \"tenor_months\": 12,\n  \"deposit_amount\": 100000\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/pricing/recommend",
+            "description": "Seeded persona C004 — see scripts/seed_db.py"
+          },
+          "response": []
+        },
+        {
+          "name": "Recommend — C005 (elite / Phase 5.6 demo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"C005\",\n  \"product\": \"TD_1Y\",\n  \"tenor_months\": 12,\n  \"deposit_amount\": 100000\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/pricing/recommend",
+            "description": "Seeded persona C005 — expect ELITE tier for TD_1Y when DB + LiteLLM are healthy."
+          },
+          "response": []
+        },
+        {
+          "name": "Recommend — optional session hints",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"C005\",\n  \"product\": \"TD_1Y\",\n  \"tenor_months\": 12,\n  \"deposit_amount\": 100000,\n  \"user_id\": \"postman-test-user\",\n  \"session_id\": \"postman-session-1\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/pricing/recommend",
+            "description": "Same as C005 body with optional `user_id` / `session_id` (API accepts; pipeline unchanged today)."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
